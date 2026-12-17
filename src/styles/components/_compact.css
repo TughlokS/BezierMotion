@@ -1,0 +1,805 @@
+/* ═══════════════════════════════════════════════════════════════
+   Compact layout – phones, small tablets and short windows
+   (rendered by CompactLayout when COMPACT_LAYOUT_QUERY matches)
+
+   Principles (Apple HIG + Material):
+   • Content first – the canvas keeps every pixel the controls don't need.
+   • Thumb zone – everything used while editing lives in the bottom dock.
+   • ≥ 44 px touch targets, press states instead of hover, safe areas.
+   • One design language with the wide layout: floating cards, same tokens.
+   ═══════════════════════════════════════════════════════════════ */
+
+.compact {
+  --dock-body-h: 140px;   /* chips: 2 rows */
+  --preset-rows: 2;
+
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "top"
+    "stage"
+    "dock";
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+  /* Empty areas let touches through to the canvas underneath */
+  pointer-events: none;
+}
+
+/* Tall screens (large phones in Chrome, tablets): a taller dock body */
+@media (min-height: 780px) {
+  .compact {
+    --dock-body-h: 180px; /* chips: 3 rows */
+    --preset-rows: 3;
+  }
+}
+
+.compact-topbar,
+.compact-stage__tools,
+.dock {
+  pointer-events: auto;
+}
+
+/* ── Shared chrome: floating card + icon button ───────────────── */
+.compact-topbar__brand,
+.compact-topbar__actions,
+.compact-stage__tools {
+  background: var(--color-bg-base);
+  border: 1px solid var(--color-border-main);
+  box-shadow: var(--shadow-md);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.chrome-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border-radius: 12px;
+  color: var(--color-text-body);
+  transition: color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.chrome-btn:active {
+  background: var(--color-bg-subtle);
+  transform: scale(0.94);
+}
+
+@media (hover: hover) {
+  .chrome-btn:hover {
+    color: var(--color-text-main);
+    background: var(--color-bg-subtle);
+  }
+}
+
+.chrome-btn--active,
+.chrome-btn--active:hover,
+.chrome-btn--active:active,
+.chrome-btn--reset-active,
+.chrome-btn--reset-active:hover,
+.chrome-btn--reset-active:active {
+  color: var(--color-bg-base);
+  background: var(--color-brand-base);
+}
+
+/* Same compositor-only glow as the desktop reset button */
+.chrome-btn--reset-active::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 11px 3px rgba(var(--color-brand-base-rgb), 0.55);
+  opacity: 0;
+  pointer-events: none;
+  animation: resetGlowPulse 1.8s ease-in-out infinite;
+}
+
+/* ── Top bar ──────────────────────────────────────────────────── */
+.compact-topbar {
+  grid-area: top;
+  container-type: inline-size; /* the wordmark hides when the bar is narrow */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(var(--safe-top) + 8px) 10px 4px;
+  pointer-events: none; /* only its cards take touches */
+}
+
+.compact-topbar > * {
+  pointer-events: auto;
+}
+
+.compact-topbar__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  min-width: 0;
+  padding: 0 14px 0 11px;
+  border-radius: 14px;
+}
+
+.compact-topbar__logo {
+  display: flex;
+  color: var(--color-brand-base);
+}
+
+.compact-topbar__name {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.compact-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px;
+  border-radius: 14px;
+}
+
+/* The theme toggle joins the action card instead of floating on its own */
+.theme-toggle.theme-toggle--inline {
+  position: static;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border-radius: 12px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.theme-toggle.theme-toggle--inline:active {
+  background: var(--color-bg-subtle);
+}
+
+/* Narrow bar (small phones, the landscape side column): the logo carries the brand */
+@container (max-width: 339px) {
+  .compact-topbar__name {
+    display: none;
+  }
+
+  .compact-topbar__brand {
+    padding: 0 11px;
+  }
+}
+
+/* ── Stage (measured by StageFrame; the curve is fitted inside) ── */
+.compact-stage {
+  grid-area: stage;
+  position: relative;
+  min-height: 0;
+  pointer-events: none;
+}
+
+.compact-stage__tools {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 1px;
+  border-radius: 14px;
+}
+
+/* ── Dock ─────────────────────────────────────────────────────── */
+.dock {
+  grid-area: dock;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--color-bg-base);
+  border-top: 1px solid var(--color-border-main);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.07);
+  padding-bottom: max(8px, var(--safe-bottom));
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+[data-theme="dark"] .dock {
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* Header: grabber + tabs/actions. Swipes here open/close the dock. */
+.dock__header {
+  padding: 0 10px 0 12px;
+  touch-action: none;
+}
+
+.dock__grabber {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 18px;
+  cursor: grab;
+}
+
+.dock__grabber::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 7px;
+  width: 36px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--color-border-dark);
+  opacity: 0.55;
+  transform: translateX(-50%);
+  transition: opacity 0.15s ease, width 0.2s var(--ease-sheet);
+}
+
+.dock__grabber:active::before,
+.dock--dragging .dock__grabber::before {
+  opacity: 1;
+  width: 44px;
+}
+
+.dock__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+
+/* Segmented control (iOS-style) */
+.dock-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  flex: 0 1 232px;
+  min-width: 0;
+  padding: 3px;
+  border-radius: 13px;
+  background: var(--bg-overlay-subtle);
+}
+
+.dock-tabs__tab {
+  position: relative;
+  z-index: 1;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.dock-tabs__tab.is-active {
+  color: var(--color-text-main);
+}
+
+.dock-tabs__tab:focus-visible {
+  outline: 2px solid var(--color-brand-base);
+  outline-offset: -2px;
+}
+
+.dock-tabs__thumb {
+  position: absolute;
+  z-index: 0;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  border-radius: 10px;
+  background: var(--color-bg-base);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  transition: transform 0.3s var(--ease-sheet);
+}
+
+.dock-tabs__thumb--motion {
+  transform: translateX(100%);
+}
+
+[data-theme="dark"] .dock-tabs__thumb {
+  background: var(--color-border-dark);
+  box-shadow: none;
+}
+
+.dock__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/* Save: brand-filled, sized to the bar */
+.save-preset-btn.dock__save {
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border-radius: 13px;
+}
+
+.dock__toggle svg {
+  transition: transform 0.3s var(--ease-sheet);
+}
+
+.dock--collapsed .dock__toggle svg {
+  transform: rotate(180deg);
+}
+
+/* Body: height animates between the full panel and 0 (collapsed). While a
+   finger drags the header, JS sets the height directly (transition off). */
+.dock__body {
+  height: var(--dock-body-h);
+  overflow: hidden;
+  transition: height 0.34s var(--ease-sheet);
+}
+
+.dock--collapsed .dock__body {
+  height: 0;
+}
+
+.dock--dragging .dock__body {
+  transition: none;
+}
+
+.dock__panel {
+  height: var(--dock-body-h);
+  transition: opacity 0.22s ease;
+}
+
+.dock--collapsed .dock__panel {
+  opacity: 0;
+}
+
+.dock--dragging .dock__panel {
+  opacity: 1;
+  transition: none;
+}
+
+/* ── Values row (always visible) ── */
+.dock__values {
+  padding: 2px 10px 0 12px;
+}
+
+.dock .curve-values-bar {
+  width: 100%;
+  gap: 0;
+  padding: 2px 2px 2px 4px;
+  border: 1px solid var(--color-border-light);
+  border-radius: 14px;
+  background: var(--bg-overlay-subtle);
+  box-shadow: none;
+}
+
+.dock .curve-value-box {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.dock .curve-value-box__input {
+  width: 100%;
+  height: 44px;
+  padding: 0 2px;
+  font-size: 16px; /* ≥ 16 px: iOS won't zoom the page when the field is focused */
+  font-variant-numeric: tabular-nums;
+}
+
+.dock .curve-values-bar__copy-btn {
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border-radius: 12px;
+}
+
+.dock .curve-values-bar__copy-btn:active {
+  background: var(--color-bg-subtle);
+}
+
+/* ── Presets pane: horizontally scrolling chip grid ─────────── */
+.preset-strip {
+  position: relative; /* chips' offsetLeft/Top are measured against the strip */
+  height: 100%;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--preset-rows), minmax(0, 1fr));
+  grid-auto-columns: clamp(148px, calc((100% - 40px) / 2.35), 208px);
+  gap: 8px;
+  padding: 2px 12px 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 12px;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+
+.preset-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.preset-chip {
+  position: relative;
+  min-width: 0;
+  scroll-snap-align: start;
+  border-radius: 14px;
+  border: 1px solid var(--color-border-light);
+  background: var(--bg-overlay-subtle);
+  color: var(--color-text-main);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.preset-chip:active {
+  transform: scale(0.97);
+}
+
+.preset-chip.is-active {
+  background: var(--color-brand-base);
+  border-color: transparent;
+  color: var(--color-text-inverse);
+}
+
+@media (hover: hover) {
+  .preset-chip:not(.is-active):hover {
+    border-color: var(--color-brand-base);
+  }
+}
+
+.preset-chip__main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 6px 10px;
+  border-radius: inherit;
+  text-align: left;
+  color: inherit;
+  font-family: inherit;
+}
+
+.preset-chip__main:focus-visible {
+  outline: 2px solid var(--color-brand-base);
+  outline-offset: 2px;
+}
+
+.preset-chip.has-delete .preset-chip__main {
+  padding-right: 46px;
+}
+
+.preset-chip .preset-icon {
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border-radius: 9px;
+}
+
+.preset-chip.is-active .preset-icon {
+  background: var(--fg-active-icon-bg);
+  color: var(--fg-active-icon);
+}
+
+.preset-chip__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.preset-chip__name {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.preset-chip__values {
+  font-size: 11px;
+  line-height: 1.25;
+  opacity: 0.6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.preset-chip.is-active .preset-chip__values {
+  opacity: 0.85;
+}
+
+/* Delete (selected custom preset only): 44 px target, small visual */
+.preset-chip__delete {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  transform: translateY(-50%);
+  color: inherit;
+  border-radius: 12px;
+}
+
+.preset-chip__delete::before {
+  content: '';
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.22);
+  transition: background-color 0.15s ease;
+}
+
+.preset-chip__delete:active::before {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.preset-chip__delete svg {
+  position: relative;
+}
+
+/* ── Motion pane: duration row + three preview tiles ─────────── */
+.motion-pane {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 12px 10px;
+}
+
+.dock .anim-panel {
+  width: auto;
+  padding: 8px;
+  border: 1px solid var(--color-border-light);
+  border-radius: 14px;
+  background: var(--bg-overlay-subtle);
+  box-shadow: none;
+  cursor: default;
+}
+
+.dock .anim-panel * {
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .dock .anim-panel:hover {
+    border-color: var(--color-border-light);
+    box-shadow: none;
+  }
+}
+
+/* Duration: one row – label · slider · value */
+.dock #duration-panel {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  height: 48px;
+  padding: 0 5px 0 12px;
+}
+
+.dock #duration-panel .anim-panel__header {
+  display: contents;
+}
+
+.dock #duration-panel .duration-slider-wrap {
+  order: 1;
+  padding: 0;
+}
+
+.dock #duration-panel .duration-pill {
+  order: 2;
+}
+
+.dock .duration-slider {
+  height: 44px;
+  margin: 0;
+}
+
+.dock .duration-pill {
+  justify-content: center;
+  min-width: 62px;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.dock .duration-pill--editing {
+  width: 72px;
+  height: 36px;
+  font-size: 16px;
+  cursor: text;
+}
+
+/* Previews */
+.motion-pane__previews {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.motion-pane__previews .anim-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.motion-pane__previews .anim-panel__header {
+  margin-bottom: 6px;
+}
+
+.motion-pane__previews .anim-panel__label {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.motion-pane__previews .anim-panel__icon {
+  display: none;
+}
+
+.motion-pane__previews .anim-panel__body {
+  flex: 1;
+  min-height: 0;
+}
+
+.dock .translate-track {
+  height: 24px;
+}
+
+.dock .translate-track__rail {
+  top: 2px;
+  left: 2px;
+  width: calc(100% - 28px); /* travel = track − 2×2 px inset − 24 px pill */
+  height: 20px;
+}
+
+.dock .translate-track__indicator {
+  width: 24px;
+  height: 20px;
+}
+
+.dock .scale-box {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  padding: 0;
+  border-radius: 10px;
+}
+
+.dock .scale-box__circle {
+  width: auto;
+  height: 78%;
+}
+
+.dock .opacity-track {
+  height: 26px;
+  padding: 4px;
+}
+
+/* ── Tablets in portrait: the dock floats as a card ─────────── */
+@media (min-width: 600px) and (max-aspect-ratio: 1249/1000) {
+  .dock {
+    justify-self: center;
+    width: min(100% - 24px, 680px);
+    margin-bottom: max(12px, var(--safe-bottom));
+    padding-bottom: 8px;
+    border: 1px solid var(--color-border-main);
+    border-radius: 22px;
+    box-shadow: var(--shadow-lg);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Side dock – landscape phones and short, wide windows
+   (keep in sync with COMPACT_SIDE_DOCK_QUERY)
+
+   ┌────────────────────┬───────────┐
+   │                    │ top bar   │
+   │      canvas        ├───────────┤
+   │                    │ dock      │
+   │                ⌖ ▦ │ (scrolls) │
+   └────────────────────┴───────────┘
+   ═══════════════════════════════════════════════════════════════ */
+@media (min-aspect-ratio: 5/4) {
+  .compact {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 40vw, 380px);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "stage top"
+      "stage dock";
+    padding-right: 0;
+  }
+
+  /* Right column: top bar + dock read as one panel */
+  .compact-topbar {
+    padding: calc(var(--safe-top) + 8px) calc(var(--safe-right) + 10px) 6px 10px;
+    background: var(--color-bg-base);
+    border-left: 1px solid var(--color-border-main);
+    pointer-events: auto;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+  }
+
+  .compact-topbar__brand,
+  .compact-topbar__actions {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .compact-topbar__brand {
+    padding-left: 4px;
+  }
+
+  .dock {
+    border-top: none;
+    border-left: 1px solid var(--color-border-main);
+    border-radius: 0;
+    box-shadow: -6px 0 24px rgba(0, 0, 0, 0.06);
+    padding-right: var(--safe-right);
+    padding-bottom: max(8px, var(--safe-bottom));
+  }
+
+  .dock__header {
+    touch-action: auto;
+    padding-top: 2px;
+  }
+
+  .dock__grabber {
+    display: none;
+  }
+
+  .dock__body,
+  .dock--collapsed .dock__body {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    transition: none;
+  }
+
+  .dock__panel,
+  .dock--collapsed .dock__panel {
+    height: 100%;
+    opacity: 1;
+  }
+
+  /* Presets scroll vertically in two columns */
+  .preset-strip {
+    grid-auto-flow: row;
+    grid-template-rows: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 52px;
+    grid-auto-columns: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scroll-snap-type: none;
+    touch-action: pan-y;
+  }
+
+  .motion-pane {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .motion-pane__previews {
+    flex: 0 0 auto;
+    height: 104px;
+  }
+}

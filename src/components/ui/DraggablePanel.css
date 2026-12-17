@@ -31,6 +31,8 @@
   left: 0;
   right: 0;
   height: 20px;
+  /* Pen and finger drags move the panel instead of scrolling / zooming */
+  touch-action: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -53,16 +55,25 @@
   transition: opacity 0.2s ease, width 0.2s ease, background 0.2s ease;
 }
 
-/* Slightly brighter on panel hover */
-.draggable-panel:hover .drag-handle__line {
-  opacity: 0.45;
+@media (hover: hover) {
+  /* Slightly brighter on panel hover */
+  .draggable-panel:hover .drag-handle__line {
+    opacity: 0.45;
+  }
+
+  /* Match label text brightness on direct handle hover */
+  .drag-handle:hover .drag-handle__line {
+    opacity: 1;
+    width: 36px;
+    background: var(--color-text-muted);
+  }
 }
 
-/* Match label text brightness on direct handle hover */
-.drag-handle:hover .drag-handle__line {
-  opacity: 1;
-  width: 36px;
-  background: var(--color-text-muted);
+/* Touch screens: no hover, so the grab line is always readable */
+@media (hover: none) {
+  .drag-handle__line {
+    opacity: 0.45;
+  }
 }
 
 /* Full brand color while dragging */
@@ -128,4 +139,9 @@
 .draggable-panel__content {
   width: 100%;
   height: 100%;
+}
+
+/* No accidental clicks on inputs / buttons while a panel is moving */
+.draggable-panel--dragging .draggable-panel__content {
+  pointer-events: none;
 }

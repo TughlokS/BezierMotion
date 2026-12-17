@@ -19,3 +19,17 @@ body {
   outline: 2px solid var(--color-primary);
   outline-offset: 3px;
 }
+
+/* ── Reduced motion ──────────────────────────
+   Chrome (transitions, pulses, sheet slides) settles instantly.
+   The easing preview itself is JS-driven and stays – it's the content. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,8 +1,10 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { usePlayground } from '../../context/PlaygroundContext';
 
 // ─────────────────────────────────────────────
-//  DurationPanel – range slider 0.1 → 10 s, with editable pill value
+//  DurationPanel – range slider 0.1 → 10 s, with an editable pill value.
+//  The pill turns into a decimal text field (numeric keypad on phones,
+//  "Done" return key, comma accepted as a decimal separator).
 // ─────────────────────────────────────────────
 
 const MIN = 0.1;
@@ -12,10 +14,18 @@ const DurationPanel: React.FC = () => {
   const { duration, setDuration } = usePlayground();
   const [editing, setEditing] = useState(false);
   const [rawInput, setRawInput] = useState('');
-  const inputRef = useRef<HTMLInputElement>(null);
 
   // % fill for the slider track
   const fillPct = ((duration - MIN) / (MAX - MIN)) * 100;
+
+  // Focus + select as soon as the field mounts (runs inside the tap's task,
+  // so iOS still treats it as user-initiated and shows the keyboard).
+  const focusOnMount = useCallback((el: HTMLInputElement | null) => {
+    if (el) {
+      el.focus();
+      el.select();
+    }
+  }, []);
 
   /* ── Slider ── */
   const handleSlider = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -26,48 +36,55 @@ const DurationPanel: React.FC = () => {
   const startEdit = () => {
     setRawInput(duration.toFixed(1));
     setEditing(true);
-    // focus after render
-    setTimeout(() => inputRef.current?.select(), 0);
   };
 
   const commitEdit = () => {
-    const parsed = parseFloat(rawInput);
-    if (!isNaN(parsed)) {
+    const parsed = parseFloat(rawInput.replace(',', '.'));
+    if (Number.isFinite(parsed)) {
       setDuration(Math.min(MAX, Math.max(MIN, parsed)));
     }
     setEditing(false);
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') commitEdit();
-    if (e.key === 'Escape') setEditing(false);
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      e.currentTarget.blur(); // blur commits
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      setEditing(false);
+    }
   };
 
   return (
     <div className="anim-panel" id="duration-panel">
       <div className="anim-panel__header">
-        <span className="anim-panel__label">DURATION</span>
+        <span className="anim-panel__label" id="duration-label">DURATION</span>
 
         {/* Editable seconds pill */}
         {editing ? (
           <input
-            ref={inputRef}
+            ref={focusOnMount}
             className="duration-pill duration-pill--editing"
-            type="number"
-            min={MIN}
-            max={MAX}
-            step={0.1}
+            type="text"
+            inputMode="decimal"
+            enterKeyHint="done"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            aria-label="Duration in seconds"
             value={rawInput}
             onChange={(e) => setRawInput(e.target.value)}
             onBlur={commitEdit}
             onKeyDown={handleKeyDown}
-            autoFocus
           />
         ) : (
           <button
+            type="button"
             className="duration-pill"
             onClick={startEdit}
-            title="Click to edit duration"
+            title="Tap to type a duration"
+            aria-label={`Duration ${duration.toFixed(1)} seconds. Edit`}
           >
             {duration.toFixed(1)}s
           </button>
@@ -85,10 +102,8 @@ const DurationPanel: React.FC = () => {
           value={duration}
           onChange={handleSlider}
           style={{ '--fill-pct': `${fillPct}%` } as React.CSSProperties}
-          aria-label="Animation duration"
-          aria-valuemin={MIN}
-          aria-valuemax={MAX}
-          aria-valuenow={duration}
+          aria-labelledby="duration-label"
+          aria-valuetext={`${duration.toFixed(1)} seconds`}
         />
       </div>
     </div>

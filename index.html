@@ -2,7 +2,25 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- viewport-fit=cover: draw under the notch / home indicator; safe areas are padded in CSS -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Browser chrome colour; kept in sync with the theme at runtime -->
+    <meta name="theme-color" content="#edeff0" />
+    <!-- Apply the saved / system theme before first paint (no light flash in dark mode) -->
+    <script>
+      (function () {
+        try {
+          var m = localStorage.getItem('theme-mode');
+          var dark = m === 'dark' || (m !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#16191f');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="description" content="Bezier Motion – a visual bezier curve editor for animation easing." />
     <title>Bezier Motion</title>

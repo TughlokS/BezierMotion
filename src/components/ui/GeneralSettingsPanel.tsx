@@ -1,10 +1,45 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { usePlayground } from '../../context/PlaygroundContext';
+import { usePlayground, useCurve } from '../../context/PlaygroundContext';
+import { PRECISION_OPTIONS, LOOP_PAUSE_OPTIONS, SNAP_STEP_OPTIONS } from '../../constants';
+import { haptic } from '../../utils/haptics';
 import { SettingsRow } from './SettingsRow';
-import { formatBezier } from '../../utils/formatBezier';
+import { formatBezier, formatCoords } from '../../utils/formatBezier';
 import type { CopyFormat } from '../../types/settings';
 
-const SNAP_STEPS = [0.5, 0.25, 0.1, 0.05, 0.025];
+const SNAP_STEPS = SNAP_STEP_OPTIONS;
+const clampPct = (v: number) => Math.max(0, Math.min(100, v));
+
+// Two-step destructive button: first click arms it, second click confirms.
+// Disarms itself after a few seconds so a stray click never lingers.
+const ConfirmButton: React.FC<{ label: string; confirmLabel: string; disabled?: boolean; onConfirm: () => void }> = ({
+  label, confirmLabel, disabled, onConfirm,
+}) => {
+  const [armed, setArmed] = useState(false);
+
+  useEffect(() => {
+    if (!armed) return;
+    const timer = setTimeout(() => setArmed(false), 3000);
+    return () => clearTimeout(timer);
+  }, [armed]);
+
+  return (
+    <button
+      type="button"
+      className={`settings-danger-btn ${armed ? 'is-armed' : ''}`}
+      disabled={disabled}
+      onClick={() => {
+        if (armed) {
+          setArmed(false);
+          onConfirm();
+        } else {
+          setArmed(true);
+        }
+      }}
+    >
+      {armed ? confirmLabel : label}
+    </button>
+  );
+};
 
 const FORMAT_LABELS: Record<CopyFormat, string> = {
   css: 'CSS',
@@ -23,10 +58,21 @@ export const GeneralSettingsPanel: React.FC = () => {
     setCopyFormat,
     noSpaces,
     setNoSpaces,
-    curveValues,
     customFields,
-    setCustomFields
+    setCustomFields,
+    precision,
+    setPrecision,
+    loopMode,
+    setLoopMode,
+    loopPause,
+    setLoopPause,
+    clickEffect,
+    setClickEffect,
+    resetSettings,
+    customPresetCount,
+    deleteAllCustomPresets,
   } = usePlayground();
+  const { curveValues } = useCurve();
 
   const activeIndex = SNAP_STEPS.indexOf(snapStep) !== -1 ? SNAP_STEPS.indexOf(snapStep) : 2;
   const [inputValue, setInputValue] = useState<number>(activeIndex * 25);
@@ -36,10 +82,10 @@ export const GeneralSettingsPanel: React.FC = () => {
 
   const trackRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const startXRef = useRef<number>(0);
-  const startValRef = useRef<number>(0);
+  // Active slider drag (pointer capture keeps it alive outside the track)
+  const sliderDragRef = useRef<{ id: number; startX: number; startVal: number; width: number; lastIndex: number } | null>(null);
 
-  const [x1, y1, x2, y2] = curveValues.map(v => (+v.toFixed(2)).toString());
+  const [x1, y1, x2, y2] = formatCoords(curveValues, precision);
 
   useEffect(() => {
     if (!isDragging) {
@@ -109,89 +155,55 @@ export const GeneralSettingsPanel: React.FC = () => {
     }
   }, [isEditingCustom]);
 
-  const handleThumbMouseDown = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    e.preventDefault();
+  // ── Snap-step slider: one Pointer Events path for mouse, touch and pen ──
+  // Press on the thumb to drag it; press anywhere on the track to jump to the
+  // nearest step (and keep dragging from there). Releases snap to a step.
+  const handleTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const track = trackRef.current;
+    if (!track) return;
+    const rect = track.getBoundingClientRect();
+    const width = rect.width - 68; // travel bounds (width - 2 * padding)
+    if (width <= 0) return;
+
+    let startVal = inputValue;
+    if ((e.target as HTMLElement).closest('.slider-custom-thumb')) {
+      e.preventDefault(); // grabbing the thumb: no text selection
+    } else {
+      const index = Math.round(clampPct(((e.clientX - rect.left - 34) / width) * 100) / 25);
+      startVal = index * 25;
+      setInputValue(startVal);
+      if (SNAP_STEPS[index] !== snapStep) {
+        setSnapStep(SNAP_STEPS[index]);
+        haptic(4);
+      }
+    }
+    track.setPointerCapture(e.pointerId);
+    sliderDragRef.current = { id: e.pointerId, startX: e.clientX, startVal, width, lastIndex: Math.round(startVal / 25) };
     setIsDragging(true);
-    startXRef.current = e.clientX;
-    startValRef.current = inputValue;
-
-    const handleMouseMove = (moveEvent: MouseEvent) => {
-      if (!trackRef.current) return;
-      const trackRect = trackRef.current.getBoundingClientRect();
-      const trackWidth = trackRect.width - 68; // travel bounds (width - 2 * padding)
-      if (trackWidth <= 0) return;
-
-      const deltaX = moveEvent.clientX - startXRef.current;
-      const deltaPct = (deltaX / trackWidth) * 100;
-      const newVal = Math.max(0, Math.min(100, startValRef.current + deltaPct));
-      setInputValue(newVal);
-    };
-
-    const handleMouseUp = () => {
-      setIsDragging(false);
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
-      
-      setInputValue((prev) => {
-        const targetIndex = Math.round(prev / 25);
-        const snappedValue = targetIndex * 25;
-        setSnapStep(SNAP_STEPS[targetIndex]);
-        return snappedValue;
-      });
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
   };
 
-  const handleThumbTouchStart = (e: React.TouchEvent) => {
-    e.stopPropagation();
-    setIsDragging(true);
-    startXRef.current = e.touches[0].clientX;
-    startValRef.current = inputValue;
-
-    const handleTouchMove = (moveEvent: TouchEvent) => {
-      if (!trackRef.current) return;
-      const trackRect = trackRef.current.getBoundingClientRect();
-      const trackWidth = trackRect.width - 68;
-      if (trackWidth <= 0) return;
-
-      const deltaX = moveEvent.touches[0].clientX - startXRef.current;
-      const deltaPct = (deltaX / trackWidth) * 100;
-      const newVal = Math.max(0, Math.min(100, startValRef.current + deltaPct));
-      setInputValue(newVal);
-    };
-
-    const handleTouchEnd = () => {
-      setIsDragging(false);
-      window.removeEventListener('touchmove', handleTouchMove);
-      window.removeEventListener('touchend', handleTouchEnd);
-      
-      setInputValue((prev) => {
-        const targetIndex = Math.round(prev / 25);
-        const snappedValue = targetIndex * 25;
-        setSnapStep(SNAP_STEPS[targetIndex]);
-        return snappedValue;
-      });
-    };
-
-    window.addEventListener('touchmove', handleTouchMove);
-    window.addEventListener('touchend', handleTouchEnd);
+  const handleTrackPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = sliderDragRef.current;
+    if (!d || d.id !== e.pointerId) return;
+    const val = clampPct(d.startVal + ((e.clientX - d.startX) / d.width) * 100);
+    setInputValue(val);
+    const index = Math.round(val / 25);
+    if (index !== d.lastIndex) {
+      d.lastIndex = index;
+      haptic(4); // a light tick each time the thumb crosses a step, like an iOS picker
+    }
   };
 
-  const handleTrackMouseDown = (e: React.MouseEvent) => {
-    if (!trackRef.current) return;
-    const rect = trackRef.current.getBoundingClientRect();
-    const clickX = e.clientX - rect.left - 34; // offset relative to padding
-    const trackWidth = rect.width - 68;
-    if (trackWidth <= 0) return;
-    const pct = Math.max(0, Math.min(100, (clickX / trackWidth) * 100));
-    
-    const targetIndex = Math.round(pct / 25);
-    const snappedValue = targetIndex * 25;
-    setInputValue(snappedValue);
-    setSnapStep(SNAP_STEPS[targetIndex]);
+  const handleTrackPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = sliderDragRef.current;
+    if (!d || d.id !== e.pointerId) return;
+    sliderDragRef.current = null;
+    setIsDragging(false);
+    if (e.type === 'pointercancel') return; // e.g. the page took over to scroll: keep the old step
+    const index = Math.round(clampPct(d.startVal + ((e.clientX - d.startX) / d.width) * 100) / 25);
+    setInputValue(index * 25);
+    setSnapStep(SNAP_STEPS[index]);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -243,7 +255,7 @@ export const GeneralSettingsPanel: React.FC = () => {
 
   const previewText = isCustomFormat
     ? `${customFields.prefix}${x1}${customFields.d1}${y1}${customFields.d2}${x2}${customFields.d3}${y2}${customFields.suffix}`
-    : formatBezier(curveValues, copyFormat, noSpaces);
+    : formatBezier(curveValues, copyFormat, noSpaces, undefined, precision);
 
   return (
     <div className="theme-settings-panel">
@@ -261,7 +273,10 @@ export const GeneralSettingsPanel: React.FC = () => {
               <div 
                 ref={trackRef}
                 className="slider-track-container"
-                onMouseDown={handleTrackMouseDown}
+                onPointerDown={handleTrackPointerDown}
+                onPointerMove={handleTrackPointerMove}
+                onPointerUp={handleTrackPointerUp}
+                onPointerCancel={handleTrackPointerUp}
                 onKeyDown={handleKeyDown}
                 tabIndex={0}
                 role="slider"
@@ -269,14 +284,13 @@ export const GeneralSettingsPanel: React.FC = () => {
                 aria-valuemin={0.025}
                 aria-valuemax={0.5}
                 aria-valuenow={snapStep}
+                aria-valuetext={`${snapStep} units`}
               >
                 <div className="slider-track" />
 
                 <div 
                   className="slider-custom-thumb" 
                   style={{ left: `calc(34px + (${inputValue} / 100) * (100% - 68px))` }}
-                  onMouseDown={handleThumbMouseDown}
-                  onTouchStart={handleThumbTouchStart}
                 />
               </div>
 
@@ -299,6 +313,47 @@ export const GeneralSettingsPanel: React.FC = () => {
                   );
                 })}
               </div>
+            </div>
+          </SettingsRow>
+        </div>
+
+        <div className="theme-settings-panel__section">
+          <h2 className="theme-settings-panel__section-header">Animation</h2>
+
+          <SettingsRow title="Loop Style" description="How the preview repeats after each pass.">
+            <div className="segmented-control" role="group" aria-label="Loop Style" style={{ width: '240px' }}>
+              <button
+                type="button"
+                className={`segmented-control__btn ${loopMode === 'pingpong' ? 'is-active' : ''}`}
+                aria-pressed={loopMode === 'pingpong'}
+                onClick={() => setLoopMode('pingpong')}
+              >
+                Back &amp; Forth
+              </button>
+              <button
+                type="button"
+                className={`segmented-control__btn ${loopMode === 'restart' ? 'is-active' : ''}`}
+                aria-pressed={loopMode === 'restart'}
+                onClick={() => setLoopMode('restart')}
+              >
+                Restart
+              </button>
+            </div>
+          </SettingsRow>
+
+          <SettingsRow title="Loop Pause" description="How long the preview holds at each end.">
+            <div className="segmented-control" role="group" aria-label="Loop Pause" style={{ width: '240px' }}>
+              {LOOP_PAUSE_OPTIONS.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  className={`segmented-control__btn ${loopPause === s ? 'is-active' : ''}`}
+                  aria-pressed={loopPause === s}
+                  onClick={() => setLoopPause(s)}
+                >
+                  {s}s
+                </button>
+              ))}
             </div>
           </SettingsRow>
         </div>
@@ -352,6 +407,22 @@ export const GeneralSettingsPanel: React.FC = () => {
                   </div>
                 </div>
               )}
+            </div>
+          </SettingsRow>
+
+          <SettingsRow title="Decimal Places" description="Round copied values to this many decimals.">
+            <div className="segmented-control" role="group" aria-label="Decimal Places" style={{ width: '180px' }}>
+              {PRECISION_OPTIONS.map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  className={`segmented-control__btn ${precision === p ? 'is-active' : ''}`}
+                  aria-pressed={precision === p}
+                  onClick={() => setPrecision(p)}
+                >
+                  {p}
+                </button>
+              ))}
             </div>
           </SettingsRow>
 
@@ -433,6 +504,47 @@ export const GeneralSettingsPanel: React.FC = () => {
               )}
             </div>
           </div>
+        </div>
+
+        <div className="theme-settings-panel__section">
+          <h2 className="theme-settings-panel__section-header">Interface</h2>
+
+          <SettingsRow title="Click Effect" description="Show a small burst wherever you click.">
+            <label className="theme-checkbox-container">
+              <input
+                type="checkbox"
+                className="theme-checkbox-input"
+                checked={clickEffect}
+                onChange={(e) => setClickEffect(e.target.checked)}
+              />
+              <div className="theme-checkbox-box">
+                <svg className="theme-checkbox-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </div>
+            </label>
+          </SettingsRow>
+        </div>
+
+        <div className="theme-settings-panel__section">
+          <h2 className="theme-settings-panel__section-header">Data</h2>
+
+          <SettingsRow title="Custom Presets" description={`Delete every preset you've saved (${customPresetCount}). Built-in presets stay.`}>
+            <ConfirmButton
+              label="Delete All"
+              confirmLabel="Click to confirm"
+              disabled={customPresetCount === 0}
+              onConfirm={deleteAllCustomPresets}
+            />
+          </SettingsRow>
+
+          <SettingsRow title="Reset Settings" description="Restore every setting to its default. Your presets are kept.">
+            <ConfirmButton
+              label="Reset"
+              confirmLabel="Click to confirm"
+              onConfirm={resetSettings}
+            />
+          </SettingsRow>
         </div>
       </div>
     </div>

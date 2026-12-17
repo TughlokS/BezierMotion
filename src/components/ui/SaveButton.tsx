@@ -1,11 +1,11 @@
 import React from 'react';
-import { usePlayground } from '../../context/PlaygroundContext';
+import { usePlayground, useCurve } from '../../context/PlaygroundContext';
 import { useMorphHover } from '../../hooks/useMorphHover';
 
 // ─────────────────────────────────────────────
-//  SaveButton – standalone bottom-bar action that
-//  saves the current curve as a new preset. Icon-only,
-//  brand-filled, with the shared morph-hover effect.
+//  SaveButton – saves the current curve as a new preset.
+//  Icon-only, brand-filled, with the shared morph-hover effect
+//  (the hover effect is mouse-only; touch gets a press state).
 // ─────────────────────────────────────────────
 
 const SaveIcon: React.FC = () => (
@@ -16,11 +16,12 @@ const SaveIcon: React.FC = () => (
   </svg>
 );
 
-const SaveButton: React.FC = () => {
-  const { presets, curveValues, saveCustomPreset } = usePlayground();
+const SaveButton: React.FC<{ className?: string }> = ({ className = '' }) => {
+  const { presets, saveCustomPreset } = usePlayground();
+  const { curveValues } = useCurve();
   const saveMorph = useMorphHover();
 
-  const isDuplicate = presets.some(p => 
+  const isDuplicate = presets.some(p =>
     Math.abs(p.bezierValue.cp1.X - curveValues[0]) < 1e-4 &&
     Math.abs(p.bezierValue.cp1.Y - curveValues[1]) < 1e-4 &&
     Math.abs(p.bezierValue.cp2.X - curveValues[2]) < 1e-4 &&
@@ -29,12 +30,12 @@ const SaveButton: React.FC = () => {
 
   return (
     <button
-      className={`save-preset-btn ${isDuplicate ? 'save-preset-btn--disabled' : saveMorph.className}`}
+      type="button"
+      className={`save-preset-btn ${isDuplicate ? 'save-preset-btn--disabled' : saveMorph.className} ${className}`}
       onClick={isDuplicate ? undefined : saveCustomPreset}
       disabled={isDuplicate}
-      id="save-custom-preset"
-      aria-label={isDuplicate ? "Preset with these values already exists" : "Save current curve as a preset"}
-      title={isDuplicate ? "Preset with these values already exists" : "Save as preset"}
+      aria-label={isDuplicate ? 'Preset with these values already exists' : 'Save current curve as a preset'}
+      title={isDuplicate ? 'Preset with these values already exists' : 'Save as preset'}
       {...(isDuplicate ? {} : saveMorph.handlers)}
     >
       <SaveIcon />

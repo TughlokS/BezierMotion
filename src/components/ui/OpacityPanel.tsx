@@ -1,7 +1,8 @@
 import React from 'react';
+import { useAnimTarget } from '../../hooks/useAnimTarget';
 
 // ─────────────────────────────────────────────
-//  OpacityPanel – pill whose opacity mirrors context value
+//  OpacityPanel – pill whose opacity follows the curve.
 // ─────────────────────────────────────────────
 
 const DropletIcon: React.FC = () => (
@@ -11,7 +12,7 @@ const DropletIcon: React.FC = () => (
 );
 
 const OpacityPanel: React.FC = () => {
-  // --anim-opacity is written to :root by useAnimationEngine (range 0–1)
+  const pillRef = useAnimTarget<HTMLDivElement>('opacity');
   return (
     <div className="anim-panel" id="opacity-panel">
       <div className="anim-panel__header">
@@ -19,12 +20,8 @@ const OpacityPanel: React.FC = () => {
         <span className="anim-panel__icon"><DropletIcon /></span>
       </div>
       <div className="anim-panel__body">
-        <div className="opacity-track">
-          <div
-            className="opacity-track__pill"
-            style={{ opacity: 'var(--anim-opacity, 1)' as unknown as number }}
-            aria-label="Opacity animation preview"
-          />
+        <div className="opacity-track" aria-label="Opacity animation preview" role="img">
+          <div className="opacity-track__pill" ref={pillRef} />
         </div>
       </div>
     </div>

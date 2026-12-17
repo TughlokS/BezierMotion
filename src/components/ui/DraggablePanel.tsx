@@ -1,9 +1,4 @@
-import React, {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './DraggablePanel.css';
 
 // ─────────────────────────────────────────────────────────
@@ -11,9 +6,17 @@ import './DraggablePanel.css';
 //  at the top-center. Users drag from that area to reposition
 //  the panel. If dropped within SNAP_RADIUS of origin it
 //  springs back. Position resets on resize / reload.
+//
+//  Pointer Events + pointer capture, so mouse, pen and touch
+//  (e.g. iPad) all work, and the drag can't be "lost" when the
+//  pointer leaves the window. The live position is written
+//  straight to the element's transform once per frame instead
+//  of going through React state on every move.
 // ─────────────────────────────────────────────────────────
 
-const SNAP_RADIUS = 60; // px – distance from (0,0) that triggers snap-back
+const SNAP_RADIUS = 60;  // px – distance from (0,0) that triggers snap-back
+const KEEP_VISIBLE = 60; // px of the panel that always stays on screen horizontally
+const HANDLE_ROOM = 44;  // px – the grab strip always stays reachable vertically
 
 interface Props {
   /** Stable id used for the wrapper element */
@@ -26,144 +29,147 @@ interface Props {
   centerY?: boolean;
 }
 
+interface Rect { top: number; left: number; width: number; height: number; }
+
+interface DragSession {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  fromX: number;
+  fromY: number;
+  /** Viewport rect at offset (0,0), captured once at pointerdown so the
+   *  clamping math never reads the live, already-offset rect. */
+  home: Rect;
+  /** Has the panel left the snap zone during this drag? Prevents the ghost
+   *  glow from firing the instant the panel is picked up. */
+  leftSnapZone: boolean;
+}
+
+const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
+
 const DraggablePanel: React.FC<Props> = ({ id, children, className = '', centerY = false }) => {
-  // Current translate offset from the panel's natural CSS position
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [isSettling, setIsSettling] = useState(false);
   const [isNearSnap, setIsNearSnap] = useState(false);
+  // Ghost outline – HOME position in the viewport, shown while dragging
+  const [ghostRect, setGhostRect] = useState<Rect | null>(null);
 
-  // ghost rect – HOME position in viewport (computed by subtracting current offset)
-  const [ghostRect, setGhostRect] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
-
-  // Refs used inside event-handler closures
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const dragStartMouseRef = useRef({ x: 0, y: 0 });
-  const dragStartOffsetRef = useRef({ x: 0, y: 0 });
-  const isDraggingRef = useRef(false);
-  // Home rect (viewport position at offset 0,0), captured once at mousedown.
-  // Used for boundary clamping so the math never reads the live, already-
-  // offset rect each frame (which would create a feedback loop / jitter).
-  const homeRectRef = useRef({ top: 0, left: 0, width: 0, height: 0 });
-  // Tracks whether the panel has ever left the snap zone during this drag;
-  // prevents the ghost glow from firing the instant the user picks up the panel.
-  const hasLeftSnapZoneRef = useRef(false);
+  const offsetRef = useRef({ x: 0, y: 0 });
+  const dragRef = useRef<DragSession | null>(null);
+  const rafRef = useRef(0);
+  const settleTimerRef = useRef(0);
 
-  // ── Reset offset on window resize ───────────────────────
+  const applyTransform = useCallback(() => {
+    const el = wrapperRef.current;
+    if (!el) return;
+    const { x, y } = offsetRef.current;
+    el.style.transform = centerY
+      ? `translateY(-50%) translate(${x}px, ${y}px)`
+      : `translate(${x}px, ${y}px)`;
+  }, [centerY]);
+
+  // Initial / centerY-change transform
+  useLayoutEffect(applyTransform, [applyTransform]);
+
+  // Snap-back: the settling class (with its transition) and the new transform
+  // land in the same style recalc, so the browser animates the move.
+  useLayoutEffect(() => {
+    if (isSettling) applyTransform();
+  }, [isSettling, applyTransform]);
+
+  // ── Reset offset on window resize (layouts change, old offsets are meaningless)
   useEffect(() => {
     const handleResize = () => {
-      setOffset({ x: 0, y: 0 });
-      setGhostRect(null);
+      if (dragRef.current) return;
+      if (offsetRef.current.x === 0 && offsetRef.current.y === 0) return;
+      offsetRef.current = { x: 0, y: 0 };
+      applyTransform();
     };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
+  }, [applyTransform]);
+
+  useEffect(() => () => {
+    cancelAnimationFrame(rafRef.current);
+    window.clearTimeout(settleTimerRef.current);
   }, []);
 
-  // ── Mousedown on the drag handle ────────────────────────
-  const handleHandleMouseDown = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
-      e.preventDefault();
-      e.stopPropagation();
+  // ── Pointer down on the drag handle ─────────────────────
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragRef.current || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const el = wrapperRef.current;
+    if (!el) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture(e.pointerId);
 
-      if (!wrapperRef.current) return;
+    const rect = el.getBoundingClientRect();
+    const { x, y } = offsetRef.current;
+    const home = { top: rect.top - y, left: rect.left - x, width: rect.width, height: rect.height };
 
-      // Compute the HOME position (where the panel sits at offset 0,0)
-      // by subtracting the current offset from the measured rect.
-      const rect = wrapperRef.current.getBoundingClientRect();
-      const home = {
-        top: rect.top - offset.y,
-        left: rect.left - offset.x,
-        width: rect.width,
-        height: rect.height,
-      };
-      setGhostRect(home);
-      homeRectRef.current = home;
-
-      dragStartMouseRef.current = { x: e.clientX, y: e.clientY };
-      dragStartOffsetRef.current = { ...offset };
-      isDraggingRef.current = true;
-      hasLeftSnapZoneRef.current = false;
-
-      setIsDragging(true);
-      setIsSettling(false);
-      setIsNearSnap(false);
-    },
-    [offset],
-  );
-
-  // ── Global mousemove / mouseup during drag ───────────────
-  useEffect(() => {
-    if (!isDragging) return;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!isDraggingRef.current) return;
-
-      const dx = e.clientX - dragStartMouseRef.current.x;
-      const dy = e.clientY - dragStartMouseRef.current.y;
-
-      const rawX = dragStartOffsetRef.current.x + dx;
-      const rawY = dragStartOffsetRef.current.y + dy;
-
-      // Predict the panel's edges from the STABLE home rect (captured at
-      // mousedown) plus the proposed offset — never from the live rect,
-      // which already includes the previous frame's offset.
-      const home = homeRectRef.current;
-      const predLeft   = home.left + rawX;
-      const predRight  = home.left + home.width + rawX;
-      const predTop    = home.top + rawY;
-      const predBottom = home.top + home.height + rawY;
-
-      // Clamp so at least 60px of the panel stays on-screen
-      const VW = window.innerWidth;
-      const VH = window.innerHeight;
-      let clampedX = rawX;
-      let clampedY = rawY;
-
-      if (predLeft < -home.width + 60)
-        clampedX = rawX - (predLeft - (-home.width + 60));
-      else if (predRight > VW + home.width - 60)
-        clampedX = rawX - (predRight - (VW + home.width - 60));
-      if (predTop < -home.height + 60)
-        clampedY = rawY - (predTop - (-home.height + 60));
-      else if (predBottom > VH + home.height - 60)
-        clampedY = rawY - (predBottom - (VH + home.height - 60));
-
-      setOffset({ x: clampedX, y: clampedY });
-
-      const dist = Math.sqrt(clampedX * clampedX + clampedY * clampedY);
-      if (dist >= SNAP_RADIUS) hasLeftSnapZoneRef.current = true;
-      setIsNearSnap(hasLeftSnapZoneRef.current && dist < SNAP_RADIUS);
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      fromX: x,
+      fromY: y,
+      home,
+      leftSnapZone: false,
     };
+    window.clearTimeout(settleTimerRef.current);
+    setGhostRect(home);
+    setIsDragging(true);
+    setIsSettling(false);
+    setIsNearSnap(false);
+  };
 
-    const handleMouseUp = (e: MouseEvent) => {
-      isDraggingRef.current = false;
-      setIsDragging(false);
-      setGhostRect(null);
-      setIsNearSnap(false);
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    if (!d || e.pointerId !== d.pointerId) return;
+    const { home } = d;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
 
-      const dx = e.clientX - dragStartMouseRef.current.x;
-      const dy = e.clientY - dragStartMouseRef.current.y;
-      const finalX = dragStartOffsetRef.current.x + dx;
-      const finalY = dragStartOffsetRef.current.y + dy;
+    // Keep KEEP_VISIBLE px on screen horizontally and the grab strip reachable vertically
+    const x = clamp(d.fromX + e.clientX - d.startX, KEEP_VISIBLE - home.width - home.left, vw - KEEP_VISIBLE - home.left);
+    const y = clamp(d.fromY + e.clientY - d.startY, -home.top, vh - HANDLE_ROOM - home.top);
+    offsetRef.current = { x, y };
 
-      const dist = Math.sqrt(finalX * finalX + finalY * finalY);
+    if (!rafRef.current) {
+      rafRef.current = requestAnimationFrame(() => {
+        rafRef.current = 0;
+        applyTransform();
+      });
+    }
 
-      if (dist > 0 && dist < SNAP_RADIUS) {
-        // Snap back to origin with spring animation
-        setIsSettling(true);
-        setOffset({ x: 0, y: 0 });
-        setTimeout(() => setIsSettling(false), 400);
-      }
-      // else: keep wherever it was dropped
-    };
+    const dist = Math.hypot(x, y);
+    if (dist >= SNAP_RADIUS) d.leftSnapZone = true;
+    setIsNearSnap(d.leftSnapZone && dist < SNAP_RADIUS); // bails out when unchanged
+  };
 
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', handleMouseUp);
-    return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
-    };
-  }, [isDragging]);
+  const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    if (!d || e.pointerId !== d.pointerId) return;
+    dragRef.current = null;
+    cancelAnimationFrame(rafRef.current);
+    rafRef.current = 0;
+
+    setIsDragging(false);
+    setGhostRect(null);
+    setIsNearSnap(false);
+
+    const { x, y } = offsetRef.current;
+    const dist = Math.hypot(x, y);
+    if (dist > 0 && dist < SNAP_RADIUS) {
+      // Spring back to origin (transform applied by the isSettling layout effect)
+      offsetRef.current = { x: 0, y: 0 };
+      setIsSettling(true);
+      settleTimerRef.current = window.setTimeout(() => setIsSettling(false), 400);
+    } else {
+      applyTransform(); // keep wherever it was dropped
+    }
+  };
 
   // ── Class list ──────────────────────────────────────────
   const classList = [
@@ -191,34 +197,24 @@ const DraggablePanel: React.FC<Props> = ({ id, children, className = '', centerY
         />
       )}
 
-      <div
-        ref={wrapperRef}
-        id={`draggable-${id}`}
-        className={classList}
-        style={{
-          transform: centerY
-            ? `translateY(-50%) translate(${offset.x}px, ${offset.y}px)`
-            : `translate(${offset.x}px, ${offset.y}px)`,
-        }}
-      >
+      <div ref={wrapperRef} id={`draggable-${id}`} className={classList}>
         {/* Drag handle – only this area initiates dragging */}
         <div
           className="drag-handle"
-          onMouseDown={handleHandleMouseDown}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onLostPointerCapture={endDrag}
           role="presentation"
           aria-hidden="true"
         >
           <div className="drag-handle__line" />
         </div>
 
-        {/* Panel content – pointer-events disabled during drag to prevent
-            accidental clicks on inputs / buttons */}
-        <div
-          className="draggable-panel__content"
-          style={{ pointerEvents: isDragging ? 'none' : 'auto' }}
-        >
-          {children}
-        </div>
+        {/* Panel content – pointer-events disabled during drag (via CSS) to
+            prevent accidental clicks on inputs / buttons */}
+        <div className="draggable-panel__content">{children}</div>
       </div>
     </>
   );

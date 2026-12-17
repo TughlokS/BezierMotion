@@ -1,8 +1,15 @@
 import React from 'react';
-import { usePlayground } from '../../context/PlaygroundContext';
+import { usePlayground, useView } from '../../context/PlaygroundContext';
 
 // ─────────────────────────────────────────────
-//  TopControls – bottom bar 3-icon button panel
+//  TopControls – view / app actions.
+//  Each button is exported on its own so the compact (phone) layout can
+//  place them where thumbs reach them; the wide layout groups all four
+//  in the bottom-bar toolbar.
+//
+//  `base` is the class used for the button and its modifiers
+//  (`${base}--active`, `${base}--reset-active`), so the same buttons can be
+//  restyled per layout without duplicating logic.
 // ─────────────────────────────────────────────
 
 // Reset-view icon (concentric-ring crosshair)
@@ -38,58 +45,74 @@ const SettingsIcon: React.FC = () => (
   </svg>
 );
 
-const TopControls: React.FC = () => {
-  const { snapToGrid, setSnapToGrid, canResetView, resetView, setSettingsModalOpen, setInfoModalOpen } = usePlayground();
+interface BtnProps {
+  /** Base class for the button and its state modifiers */
+  base?: string;
+}
 
+/** Reset view – glows while the view is off-default; inert (no-op) otherwise. */
+export const ResetViewButton: React.FC<BtnProps> = ({ base = 'top-controls__btn' }) => {
+  const { canResetView, resetView } = useView();
   return (
-    <div className="top-controls" role="toolbar" aria-label="View controls">
-      {/* Reset view — glows when the view is off-default; inert (no-op) otherwise */}
-      <button
-        className={`top-controls__btn ${canResetView ? 'top-controls__btn--reset-active' : ''}`}
-        aria-label="Reset view"
-        aria-disabled={!canResetView}
-        title={canResetView ? 'Reset view (recenter & reset zoom)' : 'View is at default'}
-        onClick={resetView}
-      >
-        <ResetViewIcon />
-      </button>
-
-      <div className="top-controls__divider" aria-hidden="true" />
-
-      {/* Snap to grid — toggleable */}
-      <button
-        className={`top-controls__btn ${snapToGrid ? 'top-controls__btn--active' : ''}`}
-        aria-label="Snap to grid"
-        aria-pressed={snapToGrid}
-        title="Snap to grid (0.1 units)"
-        onClick={() => setSnapToGrid(!snapToGrid)}
-      >
-        <GridLockIcon />
-      </button>
-
-      <div className="top-controls__divider" aria-hidden="true" />
-
-      <button
-        className="top-controls__btn"
-        aria-label="Info"
-        title="Info"
-        onClick={() => setInfoModalOpen(true)}
-      >
-        <InfoIcon />
-      </button>
-
-      <div className="top-controls__divider" aria-hidden="true" />
-
-      <button
-        className="top-controls__btn"
-        aria-label="Settings"
-        title="Settings"
-        onClick={() => setSettingsModalOpen(true)}
-      >
-        <SettingsIcon />
-      </button>
-    </div>
+    <button
+      type="button"
+      className={`${base} ${canResetView ? `${base}--reset-active` : ''}`}
+      aria-label="Reset view"
+      aria-disabled={!canResetView}
+      title={canResetView ? 'Reset view (recenter & reset zoom)' : 'View is at default'}
+      onClick={resetView}
+    >
+      <ResetViewIcon />
+    </button>
   );
 };
+
+/** Snap to grid – toggle. */
+export const SnapButton: React.FC<BtnProps> = ({ base = 'top-controls__btn' }) => {
+  const { snapToGrid, setSnapToGrid, snapStep } = usePlayground();
+  return (
+    <button
+      type="button"
+      className={`${base} ${snapToGrid ? `${base}--active` : ''}`}
+      aria-label="Snap to grid"
+      aria-pressed={snapToGrid}
+      title={`Snap to grid (${snapStep} units)`}
+      onClick={() => setSnapToGrid(!snapToGrid)}
+    >
+      <GridLockIcon />
+    </button>
+  );
+};
+
+export const InfoButton: React.FC<BtnProps> = ({ base = 'top-controls__btn' }) => {
+  const { setInfoModalOpen } = usePlayground();
+  return (
+    <button type="button" className={base} aria-label="Info" title="Info" onClick={() => setInfoModalOpen(true)}>
+      <InfoIcon />
+    </button>
+  );
+};
+
+export const SettingsButton: React.FC<BtnProps> = ({ base = 'top-controls__btn' }) => {
+  const { setSettingsModalOpen } = usePlayground();
+  return (
+    <button type="button" className={base} aria-label="Settings" title="Settings" onClick={() => setSettingsModalOpen(true)}>
+      <SettingsIcon />
+    </button>
+  );
+};
+
+/** Desktop toolbar: all four actions in one pill. */
+const TopControls: React.FC = () => (
+  <div className="top-controls" role="toolbar" aria-label="View controls">
+    <ResetViewButton />
+    <div className="top-controls__divider" aria-hidden="true" />
+    <SnapButton />
+    <div className="top-controls__divider" aria-hidden="true" />
+    <InfoButton />
+    <div className="top-controls__divider" aria-hidden="true" />
+    <SettingsButton />
+  </div>
+);
 
 export default TopControls;

@@ -1,4 +1,18 @@
 .ray {
-    position: absolute;
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 8px;
+    height: 4px;
+    z-index: 999999; /* above everything */
+    pointer-events: none;
+    background-color: #fff;
     mix-blend-mode: difference;
+    transform-origin: center;
+    opacity: 1;
+    /* Position (translate) eases out; the shrink (transform) and fade use their own curves */
+    transition:
+        translate 400ms cubic-bezier(0, 0, 0.2, 1),
+        transform 400ms cubic-bezier(1, 0.2, 0.5, 0.8),
+        opacity 400ms cubic-bezier(1, -0.01, 1, 1);
 }
