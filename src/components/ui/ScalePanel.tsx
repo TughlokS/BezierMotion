@@ -1,7 +1,10 @@
 import React from 'react';
+import { useAnimTarget } from '../../hooks/useAnimTarget';
 
 // ─────────────────────────────────────────────
-//  ScalePanel – circle that grows/shrinks based on scale value
+//  ScalePanel – circle that grows/shrinks with the curve.
+//  Animated with transform: scale() (compositor only) instead of
+//  width/height, which used to trigger layout every frame.
 // ─────────────────────────────────────────────
 
 const ScaleIcon: React.FC = () => (
@@ -13,11 +16,9 @@ const ScaleIcon: React.FC = () => (
   </svg>
 );
 
-// No max cap – overshoot curves let the circle grow beyond the box (clipped by overflow:hidden)
-const BASE_SIZE = 140;
-
 const ScalePanel: React.FC = () => {
-  // --anim-scale is written to :root by useAnimationEngine (range 0.2–1.0)
+  // Overshoot curves let the circle grow beyond the box (clipped by overflow:hidden)
+  const circleRef = useAnimTarget<HTMLDivElement>('scale');
   return (
     <div className="anim-panel" id="scale-panel">
       <div className="anim-panel__header">
@@ -25,15 +26,8 @@ const ScalePanel: React.FC = () => {
         <span className="anim-panel__icon"><ScaleIcon /></span>
       </div>
       <div className="anim-panel__body">
-        <div className="scale-box">
-          <div
-            className="scale-box__circle"
-            style={{
-              width:  `calc(var(--anim-scale, 1) * ${BASE_SIZE}px)`,
-              height: `calc(var(--anim-scale, 1) * ${BASE_SIZE}px)`,
-            }}
-            aria-label="Scale animation preview"
-          />
+        <div className="scale-box" aria-label="Scale animation preview" role="img">
+          <div className="scale-box__circle" ref={circleRef} />
         </div>
       </div>
     </div>

@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { usePlayground } from '../../context/PlaygroundContext';
 import './ThemeToggle.css';
 
-const ThemeToggle: React.FC = () => {
+const ThemeToggle: React.FC<{ className?: string }> = ({ className = '' }) => {
   const { isDarkResolved, setThemeMode } = usePlayground();
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -14,7 +14,8 @@ const ThemeToggle: React.FC = () => {
   return (
     <button
       ref={buttonRef}
-      className={`theme-toggle ${isDarkResolved ? 'theme-toggle--dark' : ''}`}
+      type="button"
+      className={`theme-toggle ${isDarkResolved ? 'theme-toggle--dark' : ''} ${className}`}
       onClick={toggleTheme}
       aria-label="Toggle dark mode"
       title="Toggle dark mode"

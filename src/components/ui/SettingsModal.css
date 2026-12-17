@@ -151,9 +151,11 @@
   flex-shrink: 0;
 }
 
-.settings-close-btn:hover {
-  background-color: var(--color-bg-subtle);
-  border-color: var(--color-text-main);
+@media (hover: hover) {
+  .settings-close-btn:hover {
+    background-color: var(--color-bg-subtle);
+    border-color: var(--color-text-main);
+  }
 }
 
 /* Themes settings panel elements */
@@ -498,67 +500,127 @@
 }
 
 /* ==========================================================================
-   Mobile Responsive Breakdown Override (< 768px)
+   Phones & short screens: full-screen sheet
+   (< 768 px wide, or < 560 px tall – landscape phones)
    ========================================================================== */
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-height: 559px) {
+  .settings-backdrop {
+    align-items: stretch;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
   .settings-modal {
     flex-direction: column;
-    width: 100vw;
-    height: 100vh;
-    max-width: 100vw;
-    max-height: 100vh;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    max-width: none;
+    max-height: none;
     border-radius: 0;
-    animation: none;
     border: none;
+    animation: settingsSheetUp 0.38s var(--ease-sheet) both;
   }
 
   .settings-sidebar {
     width: 100%;
+    max-width: none;
+    min-width: 0;
     border-right: none;
     border-bottom: 1px solid var(--color-border-light);
-    overflow-x: auto;
-    padding: 16px;
-    gap: 12px;
+    overflow: hidden;
+    padding: calc(var(--safe-top) + 12px) calc(var(--safe-right) + 16px) 10px calc(var(--safe-left) + 16px);
+    gap: 8px;
+    /* Opaque: no 20 px backdrop blur to composite on low-end phones */
+    background-color: var(--color-bg-base);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  [data-theme="dark"] .settings-sidebar {
+    background-color: var(--color-bg-base);
   }
 
   .settings-sidebar__title {
     margin: 0 0 0 4px;
-    font-size: 20px;
+    font-size: 22px;
   }
 
+  /* Category tabs scroll sideways instead of wrapping */
   .settings-nav {
     flex-direction: row;
-    gap: 8px;
+    gap: 4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    margin: 0 -16px;
+    padding: 0 16px;
+    touch-action: pan-x;
+  }
+
+  .settings-nav::-webkit-scrollbar {
+    display: none;
   }
 
   .settings-nav-item {
+    flex-shrink: 0;
     white-space: nowrap;
     width: auto;
-    padding: 8px 14px;
-    font-size: 13px;
+    min-height: var(--tap-target);
+    padding: 10px 14px;
+    font-size: 14px;
   }
 
   .settings-content {
-    padding: 24px;
-    padding-bottom: 96px; /* Account for static bottom close zone on small screen heights */
+    padding: 20px calc(var(--safe-right) + 20px) calc(92px + var(--safe-bottom)) calc(var(--safe-left) + 20px);
+  }
+
+  .theme-settings-panel__title {
+    margin-bottom: 16px;
+  }
+
+  .theme-settings-panel__body {
+    padding-right: 0;
+    scrollbar-gutter: auto;
+    overscroll-behavior: contain;
   }
 
   .settings-close-btn {
     position: fixed;
-    bottom: 24px;
-    right: 24px;
-    left: 24px;
-    width: calc(100% - 48px);
+    bottom: calc(16px + var(--safe-bottom));
+    left: calc(20px + var(--safe-left));
+    right: calc(20px + var(--safe-right));
+    width: auto;
+    min-height: 50px;
+    margin: 0;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 600;
     text-align: center;
+    color: var(--color-text-inverse);
+    background-color: var(--color-brand-base);
+    border-color: transparent;
+    box-shadow: var(--shadow-brand-sm);
+  }
+
+  .settings-close-btn:hover {
+    background-color: var(--color-brand-base);
+    border-color: transparent;
+    filter: brightness(1.05);
+  }
+
+  .settings-close-btn:active {
+    transform: scale(0.98);
   }
 
   .settings-row {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     gap: 12px;
     padding: 16px 0;
   }
-  
+
   .settings-row__info {
     max-width: 100%;
   }
@@ -568,6 +630,55 @@
     display: flex;
     justify-content: flex-start;
   }
+
+  /* Controls span the row (inline widths are desktop sizes) */
+  .settings-row__control .segmented-control,
+  .settings-row__control .copy-format-dropdown,
+  .settings-row__control .slider-wrapper,
+  .settings-row__control .accent-color-container,
+  .settings-row__control .accent-color-preview-wrap {
+    width: 100% !important;
+    max-width: none;
+  }
+
+  .segmented-control__btn {
+    min-height: 40px;
+    font-size: 14px;
+  }
+}
+
+/* Landscape phones: Done sits top-right so the short content area keeps its height */
+@media (max-height: 559px) and (min-aspect-ratio: 5/4) {
+  .settings-close-btn {
+    position: absolute;
+    top: 14px;
+    bottom: auto;
+    left: auto;
+    right: calc(20px + var(--safe-right));
+    min-height: 40px;
+    padding: 8px 20px;
+  }
+
+  .settings-content {
+    padding-bottom: calc(20px + var(--safe-bottom));
+  }
+
+  .theme-settings-panel__title {
+    padding-right: 96px;
+  }
+}
+
+/* Fingers: text fields at ≥ 16 px so iOS never zooms the page on focus */
+@media (pointer: coarse) {
+  .settings-modal input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  .settings-modal textarea {
+    font-size: 16px !important;
+  }
+}
+
+@keyframes settingsSheetUp {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
 }
 
 /* ══════════════════════════════════════════
@@ -905,4 +1016,42 @@
 
 .inline-edit-trigger:active {
   transform: scale(0.96);
+}
+
+/* Two-step destructive action button (Settings → General → Data).
+   Outlined like the Done button; fills with the accent once armed. */
+.settings-danger-btn {
+  min-width: 132px;
+  padding: 8px 18px;
+  border: 1px solid var(--color-border-dark);
+  background-color: var(--color-bg-base);
+  color: var(--color-text-main);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.settings-danger-btn:hover:not(:disabled) {
+  border-color: var(--color-brand-base);
+  color: var(--color-brand-base);
+}
+
+.settings-danger-btn.is-armed,
+.settings-danger-btn.is-armed:hover {
+  background-color: var(--color-brand-base);
+  border-color: var(--color-brand-base);
+  color: var(--color-text-inverse);
+}
+
+.settings-danger-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.settings-danger-btn:focus-visible {
+  outline: 2px solid var(--color-brand-base);
+  outline-offset: 2px;
 }

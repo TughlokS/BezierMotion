@@ -4,7 +4,7 @@ import React from 'react';
 //  Navbar – top-left floating navigation
 // ─────────────────────────────────────────────
 
-const CurveLogoIcon: React.FC = () => (
+export const CurveLogoIcon: React.FC = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style={{ overflow: 'visible' }}>
     {/* The main Bezier curve */}
     <path d="M4 20 C 8 8, 16 16, 20 4" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />

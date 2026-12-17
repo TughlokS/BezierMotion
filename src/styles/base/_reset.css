@@ -12,14 +12,28 @@
 
 html {
   font-size: 16px;
-  scroll-behavior: smooth;
+  height: 100%;
+  /* Keep text at the size we set when a phone rotates */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* No grey flash on tap – every control has its own pressed state */
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   line-height: 1.5;
-  min-height: 100vh;
+  /* The app is a fixed, full-window canvas: the page itself never scrolls,
+     rubber-bands or pull-to-refreshes on mobile. 100% (not 100vh) so iOS's
+     collapsing toolbars never push content off-screen. */
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#root {
+  height: 100%;
 }
 
 img,
@@ -37,6 +51,8 @@ button {
   cursor: pointer;
   border: none;
   background: none;
+  /* No double-tap-to-zoom delay on buttons */
+  touch-action: manipulation;
 }
 
 ul,

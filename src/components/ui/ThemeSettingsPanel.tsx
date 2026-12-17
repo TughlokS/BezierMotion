@@ -76,9 +76,9 @@ export const ThemeSettingsPanel: React.FC = () => {
 
           <SettingsRow 
             title="Interface Style" 
-            description="Set the system-wide visual darkness."
+            description="Choose light or dark, or follow your system setting."
           >
-            <div className="segmented-control" role="group" aria-label="Interface Style">
+            <div className="segmented-control" role="group" aria-label="Interface Style" style={{ width: '260px' }}>
               <button
                 type="button"
                 className={`segmented-control__btn ${themeMode === 'light' ? 'is-active' : ''}`}
@@ -92,6 +92,14 @@ export const ThemeSettingsPanel: React.FC = () => {
                 onClick={(e) => setThemeMode('dark', e.currentTarget)}
               >
                 Dark
+              </button>
+              <button
+                type="button"
+                className={`segmented-control__btn ${themeMode === 'auto' ? 'is-active' : ''}`}
+                onClick={(e) => setThemeMode('auto', e.currentTarget)}
+                title="Follow your system's light or dark setting"
+              >
+                System
               </button>
             </div>
           </SettingsRow>

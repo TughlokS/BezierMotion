@@ -1,30 +1,27 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo, useSyncExternalStore } from 'react';
+import { storage } from '../utils/storage';
 
 // ─────────────────────────────────────────────
 //  useLocalStorage  – persist state in localStorage
+//
+//  The setter is stable and accepts a value or an updater function.
+//  Persistence happens in an effect so a failed write (private mode,
+//  quota) can never interrupt a state update.
 // ─────────────────────────────────────────────
 
 export function useLocalStorage<T>(
   key: string,
   initialValue: T
-): [T, (value: T) => void] {
-  const [storedValue, setStoredValue] = useState<T>(() => {
-    try {
-      const item = window.localStorage.getItem(key);
-      return item ? (JSON.parse(item) as T) : initialValue;
-    } catch {
-      return initialValue;
-    }
-  });
+): [T, (value: T | ((prev: T) => T)) => void] {
+  const [storedValue, setStoredValue] = useState<T>(() => storage.getJSON<T>(key, initialValue));
 
-  const setValue = (value: T) => {
-    try {
-      setStoredValue(value);
-      window.localStorage.setItem(key, JSON.stringify(value));
-    } catch (err) {
-      console.error('[useLocalStorage] write failed:', err);
-    }
-  };
+  useEffect(() => {
+    storage.setJSON(key, storedValue);
+  }, [key, storedValue]);
+
+  const setValue = useCallback((value: T | ((prev: T) => T)) => {
+    setStoredValue(value);
+  }, []);
 
   return [storedValue, setValue];
 }
@@ -34,16 +31,14 @@ export function useLocalStorage<T>(
 // ─────────────────────────────────────────────
 
 export function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState(
-    () => window.matchMedia(query).matches
+  // One MediaQueryList per query (matchMedia allocates a new one per call)
+  const mql = useMemo(() => window.matchMedia(query), [query]);
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      mql.addEventListener('change', onChange);
+      return () => mql.removeEventListener('change', onChange);
+    },
+    [mql],
   );
-
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const handler = (e: MediaQueryListEvent) => setMatches(e.matches);
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, [query]);
-
-  return matches;
+  return useSyncExternalStore(subscribe, () => mql.matches, () => false);
 }

@@ -1,7 +1,10 @@
 import React from 'react';
+import { useAnimTarget } from '../../hooks/useAnimTarget';
 
 // ─────────────────────────────────────────────
-//  TranslatePanel – shows pill indicator sliding in a track
+//  TranslatePanel – pill sliding along a track.
+//  The rail's width equals the pill's travel distance, so the engine can
+//  move it with a GPU-only translateX(progress × 100%) – no layout work.
 // ─────────────────────────────────────────────
 
 const TrendIcon: React.FC = () => (
@@ -12,7 +15,7 @@ const TrendIcon: React.FC = () => (
 );
 
 const TranslatePanel: React.FC = () => {
-  // --anim-translate-x is written directly to :root by useAnimationEngine
+  const railRef = useAnimTarget<HTMLDivElement>('translate');
   return (
     <div className="anim-panel" id="translate-panel">
       <div className="anim-panel__header">
@@ -20,8 +23,10 @@ const TranslatePanel: React.FC = () => {
         <span className="anim-panel__icon"><TrendIcon /></span>
       </div>
       <div className="anim-panel__body">
-        <div className="translate-track">
-          <div className="translate-track__indicator" />
+        <div className="translate-track" aria-label="Translate animation preview" role="img">
+          <div className="translate-track__rail" ref={railRef}>
+            <div className="translate-track__indicator" />
+          </div>
         </div>
       </div>
     </div>

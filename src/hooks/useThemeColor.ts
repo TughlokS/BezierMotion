@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { storage } from '../utils/storage';
 
 const THEME_STORAGE_KEY = 'app-brand-color';
 
@@ -21,7 +22,7 @@ export const THEME_PALETTES: Record<string, ThemeTokens> = {
 
 export function useThemeColor(initialColorKey = 'coral') {
   const [activeColor, setActiveColor] = useState(() => {
-    const stored = localStorage.getItem(THEME_STORAGE_KEY);
+    const stored = storage.get(THEME_STORAGE_KEY);
     return (stored && THEME_PALETTES[stored]) ? stored : initialColorKey;
   });
 
@@ -36,7 +37,7 @@ export function useThemeColor(initialColorKey = 'coral') {
     root.style.setProperty('--color-brand-light', tokens.light);
     root.style.setProperty('--color-brand-base-rgb', tokens.rgb);
 
-    localStorage.setItem(THEME_STORAGE_KEY, activeColor);
+    storage.set(THEME_STORAGE_KEY, activeColor);
   }, [activeColor]);
 
   return { activeColor, setActiveColor };

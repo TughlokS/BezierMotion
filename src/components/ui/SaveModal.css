@@ -140,9 +140,15 @@
   border-color: var(--color-border-main);
 }
 
-.save-modal__btn--cancel:hover {
+@media (hover: hover) {
+  .save-modal__btn--cancel:hover {
+    background: var(--bg-overlay-subtle-hover);
+    color: var(--color-text-main);
+  }
+}
+
+.save-modal__btn--cancel:active {
   background: var(--bg-overlay-subtle-hover);
-  color: var(--color-text-main);
 }
 
 .save-modal__btn--save {
@@ -151,14 +157,86 @@
   box-shadow: var(--shadow-brand-sm);
 }
 
-.save-modal__btn--save:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-brand-md);
-  filter: brightness(1.05);
+@media (hover: hover) {
+  .save-modal__btn--save:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-brand-md);
+    filter: brightness(1.05);
+  }
+}
+
+.save-modal__btn--save:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .save-modal__btn--save:active {
   transform: scale(0.97);
+}
+
+/* Grabber – only in the sheet presentation */
+.save-modal__grabber {
+  display: none;
+}
+
+/* ── Phones & short screens: a bottom sheet riding on the keyboard ──
+   The backdrop's height / offset track the visual viewport (SaveModal.tsx),
+   so with the keyboard up the sheet sits right above it. */
+@media (max-width: 767px), (max-height: 559px) {
+  .save-modal-backdrop {
+    align-items: flex-end;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .save-modal {
+    width: 100%;
+    max-width: 560px;
+    max-height: 100%;
+    overflow-y: auto;
+    gap: 16px;
+    padding: 8px calc(20px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(20px + var(--safe-left));
+    border-bottom: none;
+    border-radius: 22px 22px 0 0;
+    animation: saveSheetUp 0.38s var(--ease-sheet) both;
+  }
+
+  .save-modal__grabber {
+    display: block;
+    width: 36px;
+    height: 5px;
+    margin: 0 auto -4px;
+    border-radius: 3px;
+    background: var(--color-border-dark);
+    opacity: 0.55;
+  }
+
+  .save-modal__preview {
+    gap: 14px;
+    padding: 14px 16px;
+  }
+
+  .save-modal__icon-wrap {
+    width: 48px;
+    height: 48px;
+    padding: 8px;
+  }
+
+  .save-modal__actions {
+    margin-top: 0;
+  }
+
+  .save-modal__btn {
+    min-height: 50px;
+    font-size: 16px;
+    border-radius: 14px;
+  }
+}
+
+@keyframes saveSheetUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
 }
 
 /* Animations */
