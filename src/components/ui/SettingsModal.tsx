@@ -1,8 +1,11 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
+import { useScrollPastEdge } from '../../hooks/useScrollPastEdge';
 import { SETTINGS_CATEGORIES } from '../../types/settings';
 import type { SettingsCategoryId } from '../../types/settings';
 import './SettingsModal.css';
+
+const PANEL_BODY = '.theme-settings-panel__body';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -66,6 +69,25 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setPill(null);
     }
   }, [isOpen]);
+
+  // Scrolling on past the end of a panel opens the next one; past its top, the
+  // previous one, which then shows its end so the scroll feels continuous.
+  const contentRef = useRef<HTMLElement>(null);
+  const openAtEndRef = useRef(false);
+
+  useScrollPastEdge(contentRef, PANEL_BODY, isOpen, (dir) => {
+    const next = SETTINGS_CATEGORIES[SETTINGS_CATEGORIES.findIndex((c) => c.id === activeTab) + dir];
+    if (!next) return false;
+    openAtEndRef.current = dir === -1;
+    onTabChange(next.id);
+    return true;
+  });
+
+  useLayoutEffect(() => {
+    const body = contentRef.current?.querySelector(PANEL_BODY);
+    if (body && openAtEndRef.current) body.scrollTop = body.scrollHeight;
+    openAtEndRef.current = false;
+  }, [activeTab]);
 
   const clickStartedOnBackdropRef = useRef(false);
 
@@ -139,7 +161,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </nav>
         </aside>
 
-        <main className="settings-content">
+        <main className="settings-content" ref={contentRef}>
           <ActiveComponent />
           <button className="settings-close-btn" onClick={onClose} aria-label="Close Settings">
             Done
