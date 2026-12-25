@@ -245,8 +245,9 @@
 }
 
 .dock .motion-track {
-  height: 36px;
-  margin: 2px var(--gutter) 0;
+  --bar-w: 15px;
+  height: 38px;
+  margin: 10px var(--gutter) 2px;
 }
 
 /* The height animates between the pane and 0. While a finger drags the

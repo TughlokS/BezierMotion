@@ -368,11 +368,6 @@ body.is-dragging-handle * {
   margin-bottom: -4px;
 }
 
-.motion-panel .motion-track {
-  height: 32px;
-  border-radius: 10px;
-}
-
 /* Short windows: smaller previews, so nothing has to scroll */
 @media (max-height: 679px) {
   .motion-panel {
@@ -380,7 +375,7 @@ body.is-dragging-handle * {
   }
 
   .motion-panel .preview__box:not(.preview__box--fade) {
-    height: 76px;
+    height: 68px;
   }
 
   .motion-panel .preview__box--fade {
@@ -388,6 +383,6 @@ body.is-dragging-handle * {
   }
 
   .motion-panel .motion-track {
-    height: 24px;
+    height: 44px;
   }
 }

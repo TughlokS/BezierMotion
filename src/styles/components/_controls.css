@@ -426,57 +426,55 @@
 
 /* ── Motion track ─────────────────────────────────────────────── */
 .motion-track {
-  position: relative;
   overflow: hidden;
-  height: 28px;
-  padding: 0 15%; /* room for overshoot on both sides */
+  height: 64px;
+  padding: 0 22%; /* room for overshoot on both sides */
+  border-radius: 12px;
+  background: var(--bg-overlay-subtle);
 }
 
-.motion-track::before {
-  content: '';
-  position: absolute;
-  inset: calc(50% - 1px) 0 auto;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--color-border-main);
-}
-
-/* Start and end marks */
 .motion-track__span {
   position: relative;
   height: 100%;
 }
 
-.motion-track__span::before,
-.motion-track__span::after {
-  content: '';
+/* Whole-pixel widths placed by margin, so every tick renders equally thick */
+.motion-track__tick {
   position: absolute;
-  top: calc(50% - 6px);
+  top: calc(50% - 4px);
   width: 2px;
-  height: 12px;
+  height: 8px;
   margin-left: -1px;
   border-radius: 1px;
   background: var(--color-border-dark);
 }
 
-.motion-track__span::before { left: 0; }
-.motion-track__span::after  { left: 100%; }
+.motion-track__tick.is-middle {
+  top: calc(50% - 6px);
+  height: 12px;
+}
 
-/* As wide as the dot's travel: the engine moves it by progress × 100% */
+/* Start and end */
+.motion-track__tick.is-end {
+  top: 25%;
+  height: 50%;
+  background: var(--color-text-muted);
+}
+
+/* As wide as the bar's travel: the engine moves it by progress × 100% */
 .motion-track__rail {
   position: absolute;
-  z-index: 1;
   inset: 0;
   will-change: transform;
 }
 
-.motion-track__dot {
+.motion-track__bar {
   position: absolute;
-  top: calc(50% - 9px);
-  left: -9px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
+  top: 18%;
+  bottom: 18%;
+  left: calc(var(--bar-w, 18px) / -2);
+  width: var(--bar-w, 18px);
+  border-radius: 7px;
   background: var(--color-brand-base);
 }
 
