@@ -40,19 +40,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       const itemEl = itemRefs.current.get(activeTab);
       if (!navEl || !itemEl) return;
 
-      const navRect = navEl.getBoundingClientRect();
-      const itemRect = itemEl.getBoundingClientRect();
-
-      const top = itemRect.top - navRect.top;
-      const left = itemRect.left - navRect.left;
-      const width = itemRect.width;
-      const height = itemRect.height;
-
-      setPill({ top, left, width, height });
+      // Offsets, not client rects: the tabs scroll sideways on phones
+      setPill({ top: itemEl.offsetTop, left: itemEl.offsetLeft, width: itemEl.offsetWidth, height: itemEl.offsetHeight });
     };
 
     // Calculate dimensions immediately
     updatePill();
+    itemRefs.current.get(activeTab)?.scrollIntoView({ block: 'nearest', inline: 'center' });
 
     // Enable transitions after initial placement to avoid flash on mount
     const animId = requestAnimationFrame(() => setPillReady(true));

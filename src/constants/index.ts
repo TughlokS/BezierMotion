@@ -15,13 +15,14 @@ export const MIN_BEZIER_UNIT_PX = 120;
 
 // Breathing room kept around the unit box inside the stage (axis labels
 // sit in these margins: "PROGRESS (Y)" on the left, "TIME (T)" below).
-export const VIEW_MARGIN_X      = 56;
+export const VIEW_MARGIN_X      = 44;
 export const VIEW_MARGIN_TOP    = 28;
-export const VIEW_MARGIN_BOTTOM = 56;
+export const VIEW_MARGIN_BOTTOM = 48;
 
 // Zoom scales the coordinate space (pixels-per-unit), not the DOM.
 // zoom = 1 is always the "fit to stage" view.
 export const ZOOM_MIN = 0.5;         // furthest zoom-out
+export const ZOOM_FIT_MIN = 0.3;     // …except to keep far-out handles in reach on small screens
 export const ZOOM_MAX = 5.0;         // closest zoom-in
 export const ZOOM_SENSITIVITY = 0.0015; // wheel deltaY → exponent for the multiplicative step
 

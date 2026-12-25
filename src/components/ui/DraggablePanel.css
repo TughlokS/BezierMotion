@@ -2,24 +2,12 @@
    DraggablePanel – drag handle, ghost, states
    ═══════════════════════════════════════════ */
 
-/* Base wrapper – position:relative so the absolutely-positioned
-   drag-handle anchors to the panel. The presets variant promotes
-   this to position:fixed; the right-side panels stay relative and
-   flow inside the .right-panels flex column (see _playground.css). */
+/* Fixed to the vertical centre; the side comes from the layout
+   (.side-panel--left / --right in _playground.css) */
 .draggable-panel {
-  position: relative;
-}
-
-/* ═══════════════════════════════════════════
-   Positioning variants
-   ═══════════════════════════════════════════ */
-
-/* ── Left: Presets panel (standalone, fixed) ── */
-.draggable-panel--presets {
   position: fixed;
-  top: 50%;
-  left: 16px;
   z-index: 10;
+  top: 50%;
 }
 
 /* ═══════════════════════════════════════════
@@ -94,7 +82,7 @@
 }
 
 /* Lifted shadow on the child panel while dragging */
-.draggable-panel--dragging .anim-panel,
+.draggable-panel--dragging .motion-panel,
 .draggable-panel--dragging .presets-panel {
   box-shadow: var(--shadow-lg), 0 16px 48px var(--elevation-drag);
 }

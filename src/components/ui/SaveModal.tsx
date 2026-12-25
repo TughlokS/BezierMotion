@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { usePlayground, useCurve } from '../../context/PlaygroundContext';
-import { MiniCurveIcon } from './PresetsPanel';
+import CurveThumb from './CurveThumb';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import './SaveModal.css';
 
@@ -67,7 +67,7 @@ const SaveModal: React.FC = () => {
     }
   };
 
-  // Prepare curve data for MiniCurveIcon
+  // Curve data for the thumbnail
   const cp1 = { X: curveValues[0], Y: curveValues[1] };
   const cp2 = { X: curveValues[2], Y: curveValues[3] };
 
@@ -92,12 +92,12 @@ const SaveModal: React.FC = () => {
         tabIndex={-1}
       >
         <div className="save-modal__grabber" aria-hidden="true" />
-        <h2 className="save-modal__heading" id="save-modal-heading">Save Custom Preset</h2>
+        <h2 className="save-modal__heading" id="save-modal-heading">Save as preset</h2>
 
         {/* Large Preset Preview */}
         <div className="save-modal__preview">
           <div className="save-modal__icon-wrap">
-            <MiniCurveIcon cp1={cp1} cp2={cp2} className="save-modal__icon" />
+            <CurveThumb cp1={cp1} cp2={cp2} />
           </div>
           <div className="save-modal__details">
             <input
@@ -130,7 +130,7 @@ const SaveModal: React.FC = () => {
             onClick={handleSave}
             disabled={!title.trim()}
           >
-            Save Preset
+            Save
           </button>
         </div>
       </div>

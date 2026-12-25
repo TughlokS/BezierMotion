@@ -5,5 +5,6 @@
 @import './base/_variables.css';
 @import './base/_reset.css';
 @import './base/_global.css';
+@import './components/_controls.css';
 @import './components/_playground.css';
 @import './components/_compact.css';

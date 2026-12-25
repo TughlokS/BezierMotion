@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useMediaQuery } from '../../hooks';
 import { COMPACT_LAYOUT_QUERY } from '../../constants';
+import { CopyIcon, MagnetIcon, PanelsIcon, RecenterIcon, SlidersIcon, TrashIcon } from './icons';
 import './SettingsModal.css'; // Re-use settings modal styling for 100% design consistency
 
 interface InfoModalProps {
@@ -53,6 +54,11 @@ const MouseBadge: React.FC<{ children: React.ReactNode; title?: string }> = ({ c
   >
     {children}
   </span>
+);
+
+/** A control's own icon, exactly as it appears in the toolbar. */
+const IconBadge: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
+  <MouseBadge title={title}><span style={{ display: 'flex', color: 'var(--color-brand-ink)' }}>{children}</span></MouseBadge>
 );
 
 const LeftMouseIcon: React.FC = () => (
@@ -139,17 +145,7 @@ const useInfoMode = () => {
   return { touch, compact, Click: touch ? 'Tap' : 'Click' };
 };
 
-const ResetBadgeIcon: React.FC = () => (
-  <MouseBadge title="Reset View Button">
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--color-brand-base)" strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ display: 'block' }}>
-      <circle cx="12" cy="12" r="3" />
-      <line x1="12" y1="2" x2="12" y2="7" />
-      <line x1="12" y1="17" x2="12" y2="22" />
-      <line x1="2" y1="12" x2="7" y2="12" />
-      <line x1="17" y1="12" x2="22" y2="12" />
-    </svg>
-  </MouseBadge>
-);
+const ResetBadgeIcon: React.FC = () => <IconBadge title="Reset view"><RecenterIcon size={13} /></IconBadge>;
 
 const BezierHandleIcon: React.FC = () => (
   <MouseBadge title="Bezier Control Handle">
@@ -162,16 +158,7 @@ const BezierHandleIcon: React.FC = () => (
   </MouseBadge>
 );
 
-const SnapBadgeIcon: React.FC = () => (
-  <MouseBadge title="Snap to Grid Button">
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="var(--color-brand-base)" aria-hidden="true" style={{ display: 'block' }}>
-      <rect x="3" y="3" width="8" height="8" rx="2" />
-      <rect x="13" y="3" width="8" height="8" rx="2" />
-      <rect x="3" y="13" width="8" height="8" rx="2" />
-      <path d="M17 12c-1.1 0-2 .9-2 2v2h-1c-.55 0-1 .45-1 1v3c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-3c0-.55-.45-1-1-1h-1v-2c0-1.1-.9-2-2-2zm0 2c.55 0 1 .45 1 1v1h-2v-1c0-.55.45-1 1-1z" />
-    </svg>
-  </MouseBadge>
-);
+const SnapBadgeIcon: React.FC = () => <IconBadge title="Snap to grid"><MagnetIcon size={13} /></IconBadge>;
 
 const KeyBadge: React.FC<{ children: React.ReactNode; title?: string }> = ({ children, title }) => (
   <MouseBadge title={title}>
@@ -187,33 +174,11 @@ const KeyBadge: React.FC<{ children: React.ReactNode; title?: string }> = ({ chi
   </MouseBadge>
 );
 
-const CopyBadgeIcon: React.FC = () => (
-  <MouseBadge title="Copy Button">
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--color-brand-base)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'block' }}>
-      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-    </svg>
-  </MouseBadge>
-);
+const CopyBadgeIcon: React.FC = () => <IconBadge title="Copy"><CopyIcon size={13} /></IconBadge>;
 
-const SaveBadgeIcon: React.FC = () => (
-  <MouseBadge title="Save Preset Button">
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--color-brand-base)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'block' }}>
-      <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-      <polyline points="17 21 17 13 7 13 7 21" />
-      <polyline points="7 3 7 8 15 8" />
-    </svg>
-  </MouseBadge>
-);
+const PanelsBadgeIcon: React.FC = () => <IconBadge title="Hide panels"><PanelsIcon size={13} /></IconBadge>;
 
-const TrashBadgeIcon: React.FC = () => (
-  <MouseBadge title="Delete Preset Button">
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--color-brand-base)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'block' }}>
-      <polyline points="3 6 5 6 21 6" />
-      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-    </svg>
-  </MouseBadge>
-);
+const TrashBadgeIcon: React.FC = () => <IconBadge title="Delete preset"><TrashIcon size={13} /></IconBadge>;
 
 const DragHandleBadgeIcon: React.FC = () => (
   <MouseBadge title="Panel Drag Handle">
@@ -239,13 +204,7 @@ const ThemeBadgeIcon: React.FC = () => (
   </MouseBadge>
 );
 
-const SettingsBadgeIcon: React.FC = () => (
-  <MouseBadge title="Settings Button">
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="var(--color-brand-base)" aria-hidden="true" style={{ display: 'block' }}>
-      <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.73 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.49-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
-    </svg>
-  </MouseBadge>
-);
+const SettingsBadgeIcon: React.FC = () => <IconBadge title="Settings"><SlidersIcon size={13} /></IconBadge>;
 
 const ProgressDotBadgeIcon: React.FC = () => (
   <MouseBadge title="Progress Dot">
@@ -263,15 +222,14 @@ const infoCardStyle: React.CSSProperties = {
   width: '100%',
   backgroundColor: 'var(--color-bg-card-subtle)',
   borderRadius: '12px',
-  padding: '24px',
-  marginTop: '16px',
+  padding: 'clamp(16px, 4vw, 24px)',
+  marginTop: '12px',
 };
 
 const infoTextStyle: React.CSSProperties = {
   margin: 0,
-  fontSize: '13px',
+  fontSize: '14px',
   lineHeight: '1.6',
-  fontFamily: 'var(--font-mono)',
   color: 'var(--color-text-body)',
 };
 
@@ -287,9 +245,8 @@ const InfoList: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     margin: 0,
     padding: 0,
     listStyle: 'none',
-    fontSize: '13px',
-    lineHeight: '1.8',
-    fontFamily: 'var(--font-mono)',
+    fontSize: '14px',
+    lineHeight: '1.7',
     color: 'var(--color-text-body)',
     display: 'flex',
     flexDirection: 'column',
@@ -381,8 +338,8 @@ const SparkleIcon: React.FC = () => (
 const quickSteps = (compact: boolean): { icon: React.ReactNode; title: string; text: string }[] => [
   { icon: <StepPickIcon />,  title: 'Pick a preset',   text: compact ? 'Start from a classic easing in the Presets tab.' : 'Start from a classic easing in the left panel.' },
   { icon: <StepShapeIcon />, title: 'Shape the curve', text: 'Drag the two handles until it feels right.' },
-  { icon: <StepPlayIcon />,  title: 'Watch it move',   text: compact ? 'The Motion tab replays your curve on loop.' : 'The right panels replay your curve on loop.' },
-  { icon: <StepCopyIcon />,  title: 'Copy & ship',     text: compact ? 'Copy the values from the bottom of the dock.' : 'Grab the values from the bottom bar.' },
+  { icon: <StepPlayIcon />,  title: 'Watch it move',   text: compact ? 'The dot under the name replays your curve on loop.' : 'The Motion panel replays your curve on loop.' },
+  { icon: <StepCopyIcon />,  title: 'Copy & ship',     text: 'Press Copy and paste it into your code.' },
 ];
 
 const WelcomeView: React.FC = () => {
@@ -421,16 +378,15 @@ const WelcomeView: React.FC = () => {
               <StepIconWrap>{step.icon}</StepIconWrap>
               <div style={{ minWidth: 0 }}>
                 <div style={{
-                  fontSize: '13px',
-                  fontWeight: 700,
-                  fontFamily: 'var(--font-mono)',
+                  fontSize: '14px',
+                  fontWeight: 600,
                   color: 'var(--color-text-main)',
                   marginBottom: '2px',
                 }}>
                   <span style={{ color: 'var(--color-brand-base)', marginRight: '6px' }}>{i + 1}.</span>
                   {step.title}
                 </div>
-                <p style={{ ...infoTextStyle, fontSize: '12px', lineHeight: '1.5' }}>{step.text}</p>
+                <p style={{ ...infoTextStyle, fontSize: '13px', lineHeight: '1.5' }}>{step.text}</p>
               </div>
             </div>
           ))}
@@ -455,7 +411,7 @@ const CanvasView: React.FC = () => {
   const { touch, compact, Click } = useInfoMode();
   return (
   <div className="theme-settings-panel">
-    <h1 className="theme-settings-panel__title">Canvas Information</h1>
+    <h1 className="theme-settings-panel__title">Canvas</h1>
     <div className="theme-settings-panel__body">
       <InfoSection title="Navigation" first>
         <InfoList>
@@ -470,7 +426,9 @@ const CanvasView: React.FC = () => {
               : <>Use your mouse scroll wheel <ScrollMouseIcon /> or <PinchGestureIcon /> to zoom in and out of the grid, anywhere from 0.5× to 5×.</>}
           </InfoItem>
           <InfoItem label="Reset View">
-            {Click} the <ResetBadgeIcon />{compact ? ' in the corner of the canvas' : ''} to instantly reset the pan offset and zoom level. It glows whenever the view has moved away from its default.
+            {compact
+              ? <>{Click} <ResetBadgeIcon /> Reset view to go back to the default position and zoom. It shows up at the top once you have moved the view.</>
+              : <>{Click} <ResetBadgeIcon /> in the bottom bar to go back to the default position and zoom. It glows once you have moved the view.</>}
           </InfoItem>
         </InfoList>
       </InfoSection>
@@ -486,10 +444,10 @@ const CanvasView: React.FC = () => {
             The horizontal axis is time and the vertical axis is progress. Handles can't leave the 0–1 time range, but they can go above 1 or below 0 for overshoot and anticipation effects.
           </InfoItem>
           <InfoItem label="Progress Dot">
-            The moving dot <ProgressDotBadgeIcon /> rides along the curve in sync with the preview panels, so you can see where the motion speeds up and slows down.
+            The moving dot <ProgressDotBadgeIcon /> rides along the curve in sync with the previews, so you can see where the motion speeds up and slows down.
           </InfoItem>
           <InfoItem label="Grid Snapping">
-            Align handles cleanly to standard intervals by toggling <SnapBadgeIcon />{compact ? ', next to the reset button' : ''}. Change the step size (0.5 down to 0.025) in Settings <SettingsBadgeIcon /> → General.
+            Align handles cleanly to standard intervals by turning on <SnapBadgeIcon /> {compact ? 'Snap at the top right' : 'in the bottom bar'}. Change the step size (0.5 down to 0.025) in Settings <SettingsBadgeIcon /> → General.
           </InfoItem>
         </InfoList>
       </InfoSection>
@@ -502,14 +460,14 @@ const PresetsView: React.FC = () => {
   const { touch, compact, Click } = useInfoMode();
   return (
   <div className="theme-settings-panel">
-    <h1 className="theme-settings-panel__title">Presets Information</h1>
+    <h1 className="theme-settings-panel__title">Presets</h1>
     <div className="theme-settings-panel__body">
       <InfoSection title="Using Presets" first>
         <InfoList>
           <InfoItem label="Apply">
             {compact
-              ? <>{Click} any preset in the Presets tab of the dock to load its curve. Scroll the list to see them all; each card shows a mini preview of the curve and its four values.</>
-              : <>{Click} any preset in the left panel to load its curve. Each row shows a mini preview of the curve and its four values.</>}
+              ? <>{Click} any preset in the Presets tab of the dock to load its curve. Swipe the row to see them all; each one is drawn as its own curve.</>
+              : <>{Click} any preset in the left panel to load its curve. Each one is drawn as its own curve; point at it to see its four values.</>}
           </InfoItem>
           <InfoItem label="Built-in">
             Twelve classics are always available, from <Code>Linear</Code> and <Code>Ease-In-Out</Code> to playful ones like <Code>Overshoot</Code>, <Code>Glitch</Code> and <Code>Bounce</Code>. They can't be deleted.
@@ -524,16 +482,16 @@ const PresetsView: React.FC = () => {
         <InfoList>
           <InfoItem label="Saving">
             {touch
-              ? <>Tap <SaveBadgeIcon />{compact ? ' next to the dock tabs' : ' in the bottom bar'}, give your curve a name, then tap Save (or Done on the keyboard). Tap Cancel or anywhere outside the sheet to back out.</>
-              : <>Click <SaveBadgeIcon /> in the bottom bar, give your curve a name, then press <KeyBadge title="Enter key">Enter</KeyBadge> to save or <KeyBadge title="Escape key">Esc</KeyBadge> to cancel.</>}
+              ? <>Change a curve and a Save button appears next to its name. Tap it, name your curve, then tap Save (or Done on the keyboard). Tap Cancel or anywhere outside the sheet to back out.</>
+              : <>Change a curve and a Save button appears next to its name. Click it, name your curve, then press <KeyBadge title="Enter key">Enter</KeyBadge> to save or <KeyBadge title="Escape key">Esc</KeyBadge> to cancel.</>}
           </InfoItem>
           <InfoItem label="No Duplicates">
-            The save button is disabled when a preset with the exact same values already exists.
+            Save only shows up while no preset has exactly the same values.
           </InfoItem>
           <InfoItem label="Deleting">
             {compact
-              ? <>Select one of your own presets, then tap <TrashBadgeIcon /> on its card. The button only appears on the selected card, so a stray tap can't delete anything.</>
-              : <>Remove one of your own presets with <TrashBadgeIcon /> next to its name.</>}
+              ? <>Select one of your own presets, then tap <TrashBadgeIcon /> in its corner. The button only appears on the selected preset, so a stray tap can't delete anything.</>
+              : <>Point at one of your own presets and click <TrashBadgeIcon /> in its corner.</>}
           </InfoItem>
           <InfoItem label="Storage">
             Custom presets are stored in this browser, so they're still here after a reload. Clearing site data will remove them.
@@ -549,17 +507,17 @@ const AnimationView: React.FC = () => {
   const { touch, compact } = useInfoMode();
   return (
   <div className="theme-settings-panel">
-    <h1 className="theme-settings-panel__title">Animation Information</h1>
+    <h1 className="theme-settings-panel__title">Animation</h1>
     <div className="theme-settings-panel__body">
       <InfoSection title="Duration" first>
         <InfoList>
           <InfoItem label="Slider">
-            Drag the Duration slider{compact ? ' in the Motion tab' : ''} to set how long one pass takes, from 0.1s up to 10s.
+            Drag the Duration slider{compact ? ' in the Motion tab' : ''} to set how long one pass takes, from 0.1s up to 10s. Steps are finest below one second, where most interface motion lives.
           </InfoItem>
           <InfoItem label="Exact Value">
             {touch
-              ? <>Tap the seconds pill to type a value, then tap Done on the keyboard to apply it. A comma works as the decimal point too.</>
-              : <>Click the seconds pill to type a value, then press <KeyBadge title="Enter key">Enter</KeyBadge> to apply or <KeyBadge title="Escape key">Esc</KeyBadge> to cancel.</>}
+              ? <>Tap the seconds to type a value, then tap Done on the keyboard to apply it. A comma works as the decimal point too.</>
+              : <>Click the seconds to type a value, then press <KeyBadge title="Enter key">Enter</KeyBadge> to apply or <KeyBadge title="Escape key">Esc</KeyBadge> to cancel.</>}
           </InfoItem>
           <InfoItem label="Looping">
             By default the preview plays forward, pauses, plays backward and repeats, so you can judge both directions. Switch to restart-only or change the pause length in Settings <SettingsBadgeIcon /> → General → Animation.
@@ -567,24 +525,24 @@ const AnimationView: React.FC = () => {
         </InfoList>
       </InfoSection>
 
-      <InfoSection title="Preview Panels">
+      <InfoSection title="Previews">
         <InfoList>
           {compact && (
             <InfoItem label="Where">
-              On this screen size the three previews sit side by side in the Motion tab of the dock.
+              Position is always visible under the curve's name. Scale and opacity are in the Motion tab.
             </InfoItem>
           )}
-          <InfoItem label="Translate X">
-            A pill slides across its track, showing how position changes over time.
+          <InfoItem label="Position">
+            A dot runs from the start mark to the end mark. Overshooting curves carry it past them.
           </InfoItem>
           <InfoItem label="Scale">
             A circle shrinks and grows. Overshooting curves push it past its normal size.
           </InfoItem>
           <InfoItem label="Opacity">
-            A pill fades out and back in, which is handy for tuning fades and reveals.
+            A block fades out and back in, which is handy for tuning fades and reveals.
           </InfoItem>
           <InfoItem label="Live Updates">
-            Every panel reacts instantly while you drag handles or change the duration.
+            Every preview reacts instantly while you drag handles or change the duration.
           </InfoItem>
         </InfoList>
       </InfoSection>
@@ -597,12 +555,12 @@ const ExportView: React.FC = () => {
   const { touch, compact, Click } = useInfoMode();
   return (
   <div className="theme-settings-panel">
-    <h1 className="theme-settings-panel__title">Export Information</h1>
+    <h1 className="theme-settings-panel__title">Export</h1>
     <div className="theme-settings-panel__body">
       <InfoSection title="Curve Values" first>
         <InfoList>
           <InfoItem label="Editing">
-            The four boxes {compact ? 'at the bottom of the dock' : 'in the bottom bar'} are <Code>x1, y1, x2, y2</Code>. {touch
+            The four fields {compact ? 'in the Values tab' : 'in the bottom bar'} are <Code>x1, y1, x2, y2</Code>, two for each handle. {touch
               ? <>Tap one, type a number and tap Done.</>
               : <>Click one, type a number and press <KeyBadge title="Enter key">Enter</KeyBadge>.</>} Invalid input reverts to the previous value.
           </InfoItem>
@@ -610,7 +568,7 @@ const ExportView: React.FC = () => {
             X values are kept between 0 and 1. Y values can range from -10 to 10.
           </InfoItem>
           <InfoItem label="Highlighting">
-            {touch ? 'While you drag' : 'When you hover or drag'} a handle <BezierHandleIcon />, its two matching boxes light up.
+            {touch ? 'While you drag' : 'When you hover or drag'} a handle <BezierHandleIcon />, its two matching fields light up.
           </InfoItem>
         </InfoList>
       </InfoSection>
@@ -618,7 +576,7 @@ const ExportView: React.FC = () => {
       <InfoSection title="Copying">
         <InfoList>
           <InfoItem label="Copy">
-            {Click} <CopyBadgeIcon /> to copy the curve to your clipboard. The icon turns into a check mark once it's copied.
+            {Click} <CopyBadgeIcon /> Copy to put the curve on your clipboard. The button says Copied once it's there.
           </InfoItem>
           <InfoItem label="Formats">
             Choose the output in Settings <SettingsBadgeIcon /> → General: CSS <Code>cubic-bezier(0.42, 0, 0.58, 1)</Code>, Plaintext, Float <Code>0.42f</Code>, Space-separated or Array <Code>[0.42, 0, 0.58, 1]</Code>.
@@ -640,19 +598,19 @@ const InterfaceView: React.FC = () => {
   const { touch, compact, Click } = useInfoMode();
   return (
   <div className="theme-settings-panel">
-    <h1 className="theme-settings-panel__title">Interface Information</h1>
+    <h1 className="theme-settings-panel__title">Interface</h1>
     <div className="theme-settings-panel__body">
       {compact ? (
         <InfoSection title="The Dock" first>
           <InfoList>
             <InfoItem label="Tabs">
-              {Click} Presets or Motion at the top of the dock to switch what it shows.
+              {Click} Presets, Motion or Values at the bottom to switch what the dock shows.
             </InfoItem>
             <InfoItem label="Fold Away">
-              Swipe the dock down, or {Click.toLowerCase()} its chevron, to give the curve the whole screen. Swipe up or {Click.toLowerCase()} a tab <TouchTapIcon /> to bring it back. The dock remembers how you left it.
+              Swipe the dock down, or {Click.toLowerCase()} the open tab again, to give the curve more room. Swipe up or {Click.toLowerCase()} a tab <TouchTapIcon /> to bring it back. The dock remembers how you left it.
             </InfoItem>
             <InfoItem label="Always There">
-              The curve values, copy button and save button stay visible even while the dock is folded.
+              The curve's name, its motion and the Copy button stay visible even while the dock is folded.
             </InfoItem>
             <InfoItem label="Landscape">
               Turn your phone sideways and the dock moves beside the canvas, so the curve keeps its full height.
@@ -668,6 +626,9 @@ const InterfaceView: React.FC = () => {
             <InfoItem label="Snap Back">
               Drop a panel near its original spot (shown as a glowing outline) and it springs back into place. Resizing the window also returns panels home.
             </InfoItem>
+            <InfoItem label="Open Canvas">
+              Hide both panels with <PanelsBadgeIcon /> in the bottom bar when you want the canvas to yourself.
+            </InfoItem>
           </InfoList>
         </InfoSection>
       )}
@@ -675,7 +636,7 @@ const InterfaceView: React.FC = () => {
       <InfoSection title="Appearance">
         <InfoList>
           <InfoItem label="Light & Dark">
-            Switch themes with <ThemeBadgeIcon /> {compact ? 'in the top bar' : 'in the top-right corner'}, or in Settings <SettingsBadgeIcon /> → Themes.
+            Switch themes {compact ? 'from the menu behind the logo' : <>with <ThemeBadgeIcon /> in the top-right corner</>}, or in Settings <SettingsBadgeIcon /> → Themes.
           </InfoItem>
           <InfoItem label="Accent Color">
             Pick a different accent color in Settings → Themes to recolor the whole interface. Interface Style can also follow your system's light or dark setting.
@@ -777,18 +738,12 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
       const itemEl = itemRefs.current.get(activeTab);
       if (!navEl || !itemEl) return;
 
-      const navRect = navEl.getBoundingClientRect();
-      const itemRect = itemEl.getBoundingClientRect();
-
-      const top = itemRect.top - navRect.top;
-      const left = itemRect.left - navRect.left;
-      const width = itemRect.width;
-      const height = itemRect.height;
-
-      setPill({ top, left, width, height });
+      // Offsets, not client rects: the tabs scroll sideways on phones
+      setPill({ top: itemEl.offsetTop, left: itemEl.offsetLeft, width: itemEl.offsetWidth, height: itemEl.offsetHeight });
     };
 
     updatePill();
+    itemRefs.current.get(activeTab)?.scrollIntoView({ block: 'nearest', inline: 'center' });
 
     const animId = requestAnimationFrame(() => setPillReady(true));
     window.addEventListener('resize', updatePill);
@@ -843,8 +798,8 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
         onClick={(e) => e.stopPropagation()}
       >
         <aside className="settings-sidebar">
-          <h2 id="info-heading" className="settings-sidebar__title">Information</h2>
-          <nav className="settings-nav" ref={navRef} aria-label="Information Categories">
+          <h2 id="info-heading" className="settings-sidebar__title">How it works</h2>
+          <nav className="settings-nav" ref={navRef} aria-label="Topics">
             {pill && (
               <div
                 className="settings-nav__pill"
@@ -880,7 +835,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
 
         <main className="settings-content">
           <ActiveComponent />
-          <button className="settings-close-btn" onClick={onClose} aria-label="Close Information">
+          <button className="settings-close-btn" onClick={onClose} aria-label="Close help">
             Done
           </button>
         </main>

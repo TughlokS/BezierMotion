@@ -1,0 +1,585 @@
+/* ═══════════════════════════════════════════════════════════════
+   Controls shared by the wide and the compact layout.
+
+   • Only Copy is a solid fill: it's what you came for.
+   • Everything pressable shrinks a touch while pressed; hover styles are
+     mouse-only, so they never stick after a tap.
+   ═══════════════════════════════════════════════════════════════ */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Icon button ──────────────────────────────────────────────── */
+.icon-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  color: var(--color-text-main);
+  transition: color 0.15s ease, background-color 0.15s ease, transform 0.16s var(--ease-out);
+}
+
+.icon-btn:active {
+  transform: scale(0.95);
+}
+
+.icon-btn.is-idle {
+  color: var(--color-text-muted);
+}
+
+.icon-btn.is-on {
+  color: var(--color-brand-ink);
+  background: rgba(var(--color-brand-base-rgb), 0.14);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:not(.is-on):hover {
+    background: var(--bg-overlay-subtle-hover);
+  }
+}
+
+.icon-btn--labelled {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Reset view, while there is something to reset. The glow is a fixed shadow
+   whose opacity pulses: that runs on the compositor, while animating
+   box-shadow itself would repaint every frame. */
+.icon-btn--glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 10px 2px rgba(var(--color-brand-base-rgb), 0.45);
+  pointer-events: none;
+  animation: resetGlow 1.8s ease-in-out infinite;
+}
+
+@keyframes resetGlow {
+  0%, 100% { opacity: 0; }
+  50%      { opacity: 1; }
+}
+
+/* ── Copy ─────────────────────────────────────────────────────── */
+.copy-btn {
+  display: inline-grid;
+  flex-shrink: 0;
+  height: 40px;
+  padding: 0 16px 0 13px;
+  border-radius: 11px;
+  background: var(--color-brand-solid);
+  color: var(--color-text-inverse);
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform 0.16s var(--ease-out), filter 0.15s ease;
+}
+
+.copy-btn:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .copy-btn:hover {
+    filter: brightness(1.07);
+  }
+}
+
+/* Both faces share one cell, so the button never changes width */
+.copy-btn__face {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: opacity 0.18s ease, transform 0.18s var(--ease-out);
+}
+
+.copy-btn__face--done,
+.copy-btn.is-copied .copy-btn__face--idle {
+  opacity: 0;
+  transform: scale(0.94);
+}
+
+.copy-btn.is-copied .copy-btn__face--done {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Curve title ──────────────────────────────────────────────── */
+.curve-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.curve-title__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: left;
+  border-radius: 8px;
+}
+
+.curve-title__name {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--color-text-main);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.curve-title__values {
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.curve-title__save {
+  position: relative;
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 100px;
+  background: rgba(var(--color-brand-base-rgb), 0.14);
+  color: var(--color-brand-ink);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color 0.15s ease, transform 0.16s var(--ease-out);
+}
+
+/* 32 px to look at, 44 px to hit */
+.curve-title__save::after {
+  content: '';
+  position: absolute;
+  inset: -6px -4px;
+}
+
+.curve-title__save:active {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .curve-title__save:hover {
+    background: rgba(var(--color-brand-base-rgb), 0.22);
+  }
+}
+
+/* ── Value field ──────────────────────────────────────────────── */
+.value-field {
+  display: flex;
+  align-items: center;
+  border-radius: 10px;
+  background: var(--bg-overlay-subtle);
+  cursor: text;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.value-field__label {
+  flex-shrink: 0;
+  padding-left: 11px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  transition: color 0.15s ease;
+}
+
+.value-field__input {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 8px;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-main);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .value-field:hover {
+    background: var(--bg-overlay-subtle-hover);
+  }
+}
+
+/* The handle these values belong to is being hovered or dragged */
+.value-field.is-highlighted {
+  background: rgba(var(--color-brand-base-rgb), 0.12);
+}
+
+.value-field.is-highlighted .value-field__label {
+  color: var(--color-brand-ink);
+}
+
+.value-field:focus-within {
+  background: var(--color-bg-base);
+  box-shadow: 0 0 0 2px var(--color-brand-base);
+}
+
+/* ── Curve thumbnail & preset tile ────────────────────────────── */
+.curve-thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.curve-thumb path {
+  fill: none;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.curve-thumb__levels {
+  stroke: var(--color-border-dark);
+  stroke-width: 1px;
+  stroke-dasharray: 1 3;
+}
+
+.curve-thumb__path {
+  stroke: var(--color-text-muted);
+  stroke-width: 2.25px;
+  transition: stroke 0.15s ease;
+}
+
+.preset-tile {
+  position: relative;
+  min-width: 0;
+}
+
+.preset-tile__main {
+  display: block;
+  width: 100%;
+  border-radius: 14px;
+  color: var(--color-text-main);
+  transition: transform 0.16s var(--ease-out);
+}
+
+.preset-tile__main:active {
+  transform: scale(0.96);
+}
+
+.preset-tile__thumb {
+  display: block;
+  height: var(--tile-h, 60px);
+  padding: 7px;
+  border-radius: 14px;
+  background: var(--bg-overlay-subtle);
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.preset-tile__name {
+  display: block;
+  overflow: hidden;
+  padding: 4px 1px 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .preset-tile:not(.is-active):hover .preset-tile__thumb {
+    background: var(--bg-overlay-subtle-hover);
+  }
+
+  .preset-tile:hover .curve-thumb__path {
+    stroke: var(--color-brand-base);
+  }
+}
+
+.preset-tile.is-active .preset-tile__thumb {
+  background: rgba(var(--color-brand-base-rgb), 0.12);
+  box-shadow: inset 0 0 0 2px var(--color-brand-base);
+}
+
+.preset-tile.is-active .curve-thumb__path {
+  stroke: var(--color-brand-base);
+}
+
+.preset-tile.is-active .preset-tile__name {
+  font-weight: 650;
+  color: var(--color-brand-ink);
+}
+
+/* Delete: on the selected tile, or under the mouse */
+.preset-tile__delete {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border-main);
+  background: var(--color-bg-base);
+  color: var(--color-text-main);
+  box-shadow: var(--shadow-sm);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.preset-tile.is-active .preset-tile__delete,
+.preset-tile__delete:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (pointer: coarse) {
+  .preset-tile__delete::after {
+    content: '';
+    position: absolute;
+    inset: -4px -4px -9px -9px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .preset-tile:hover .preset-tile__delete {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .preset-tile__delete:hover {
+    color: var(--color-brand-ink);
+  }
+}
+
+/* ── Motion track ─────────────────────────────────────────────── */
+.motion-track {
+  position: relative;
+  overflow: hidden;
+  height: 28px;
+  padding: 0 15%; /* room for overshoot on both sides */
+}
+
+.motion-track::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 1px) 0 auto;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-border-main);
+}
+
+/* Start and end marks */
+.motion-track__span {
+  position: relative;
+  height: 100%;
+}
+
+.motion-track__span::before,
+.motion-track__span::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 6px);
+  width: 2px;
+  height: 12px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--color-border-dark);
+}
+
+.motion-track__span::before { left: 0; }
+.motion-track__span::after  { left: 100%; }
+
+/* As wide as the dot's travel: the engine moves it by progress × 100% */
+.motion-track__rail {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  will-change: transform;
+}
+
+.motion-track__dot {
+  position: absolute;
+  top: calc(50% - 9px);
+  left: -9px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-brand-base);
+}
+
+/* ── Previews ─────────────────────────────────────────────────── */
+.preview {
+  min-width: 0;
+}
+
+.preview__label,
+.duration__label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.preview__label {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.preview__box {
+  display: grid;
+  place-items: center;
+  overflow: hidden; /* overshoot may outgrow the box: clip it */
+  height: 120px;
+  border-radius: 12px;
+  background: var(--bg-overlay-subtle);
+}
+
+.preview__circle {
+  height: 72%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-brand-base);
+  will-change: transform;
+}
+
+.preview__box--fade {
+  height: 40px;
+  padding: 6px;
+}
+
+.preview__fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 7px;
+  background: var(--color-brand-base);
+  will-change: opacity;
+}
+
+/* ── Duration ─────────────────────────────────────────────────── */
+.duration {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.duration__value {
+  min-width: 58px;
+  height: 32px;
+  padding: 0 11px;
+  border: none;
+  border-radius: 9px;
+  background: var(--bg-overlay-subtle);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--color-text-main);
+  cursor: text;
+  transition: background-color 0.15s ease;
+}
+
+.duration__value--editing {
+  width: 68px;
+  outline: none;
+  background: var(--color-bg-base);
+  box-shadow: 0 0 0 2px var(--color-brand-base);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .duration__value:not(.duration__value--editing):hover {
+    background: var(--bg-overlay-subtle-hover);
+  }
+}
+
+/* The input is a tall transparent hit area; its track is the visible bar */
+.duration__slider {
+  --thumb: 20px;
+  -webkit-appearance: none;
+  appearance: none;
+  grid-column: 1 / -1;
+  display: block;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  background: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  touch-action: pan-y; /* horizontal drags belong to the slider */
+}
+
+.duration__slider::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 100px;
+  /* The fill ends under the middle of the thumb */
+  background: linear-gradient(
+    to right,
+    var(--color-brand-base) calc(var(--thumb) / 2 + var(--fill) * (100% - var(--thumb))),
+    var(--color-border-main) 0
+  );
+}
+
+.duration__slider::-moz-range-track {
+  height: 5px;
+  border-radius: 100px;
+  background: var(--color-border-main);
+}
+
+.duration__slider::-moz-range-progress {
+  height: 5px;
+  border-radius: 100px;
+  background: var(--color-brand-base);
+}
+
+.duration__slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: calc((5px - var(--thumb)) / 2);
+  border: 2.5px solid var(--color-brand-base);
+  border-radius: 50%;
+  background: var(--color-bg-base);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+}
+
+.duration__slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 2.5px solid var(--color-brand-base);
+  border-radius: 50%;
+  background: var(--color-bg-base);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+}
+
+/* Fingers: a bigger thumb, and ≥ 16 px text so iOS never zooms on focus */
+@media (pointer: coarse) {
+  .duration__slider {
+    --thumb: 26px;
+    height: 44px;
+  }
+
+  .duration__value--editing,
+  .value-field__input {
+    font-size: 16px;
+  }
+}

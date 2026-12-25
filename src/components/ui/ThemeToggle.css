@@ -15,45 +15,9 @@
   z-index: 2;
 }
 
-/* ─── Toggle button ─── */
-.theme-toggle {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
-  background: var(--color-bg-base);
-  border: 1px solid var(--color-border-main);
-  box-shadow: var(--shadow-md);
-  color: var(--color-text-body);
-  cursor: pointer;
-  /* z-index higher than the view-transition layer so it stays visible during animation */
-  z-index: 9999;
-  transition:
-    background-color 0.3s ease,
-    border-color 0.3s ease,
-    color 0.3s ease,
-    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@media (hover: hover) {
-  .theme-toggle:hover {
-    color: var(--color-brand-base);
-    transform: scale(1.05);
-  }
-}
-
-.theme-toggle:active {
-  transform: scale(0.95);
-}
-
 .theme-toggle__svg {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
 }
 
 /* ─── Base Sun/Moon Core ─── */

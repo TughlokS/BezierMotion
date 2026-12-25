@@ -8,17 +8,6 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-.bottom-bar {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  z-index: 10;
-}
-
 /* ── Background Grid ── */
 .background-grid {
   position: fixed;
@@ -141,7 +130,7 @@ body {
   fill: var(--color-text-input);
   font-size: 11px;
   font-weight: 600;
-  font-family: var(--font-main, Inter, system-ui);
+  font-family: var(--font-sans);
   text-anchor: middle;
   dominant-baseline: middle;
 }
@@ -155,57 +144,6 @@ body {
 body.is-dragging-handle,
 body.is-dragging-handle * {
   cursor: none !important;
-}
-
-
-/* ── Morphing Button Base Class ──────────────── */
-.morph-btn {
-  position: relative;
-  z-index: 1;
-  overflow: hidden;
-  transition:
-    color 0.3s ease-in-out,
-    border-color 0.3s cubic-bezier(0, 0.7, 0.3, 1),
-    box-shadow 0.3s ease,
-    background-color 0.3s ease,
-    opacity 0.25s ease,
-    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.morph-btn::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
-  z-index: -1;
-  border-radius: inherit;
-  transition: all 0.3s cubic-bezier(0, 0.7, 0.3, 1);
-}
-
-.morph-btn.is-tracking::before {
-  transition:
-    width 0.3s cubic-bezier(0, 0.7, 0.3, 1),
-    height 0.3s cubic-bezier(0, 0.7, 0.3, 1),
-    border-radius 0.3s cubic-bezier(0, 0.7, 0.3, 1);
-}
-
-@media (hover: hover) {
-  .morph-btn:hover {
-    cursor: none;
-  }
-
-  .morph-btn:hover::before {
-    height: 10px;
-    width: 10px;
-    top: calc(var(--mouse-y, 50%) - 5px);
-    left: calc(var(--mouse-x, 50%) - 5px);
-    border-radius: 25px !important;
-  }
-}
-
-/* Touch: a quick press-in instead of the hover morph */
-.morph-btn:active {
-  transform: scale(0.94);
 }
 
 /* ── Playground Container ── */
@@ -228,980 +166,227 @@ body.is-dragging-handle * {
   user-select: text;
 }
 
-/* Wide layout: the open canvas between the floating panels. The curve is
-   fitted inside this box (measured by StageFrame), so it never sits under
-   a panel, whatever the window size. */
+/* ═══════════════════════════════════════════════════════════════
+   Wide layout – laptops, desktops, large tablets in landscape
+
+     brand          curve title          app
+   ┌─────────┐                       ┌─────────┐
+   │ presets │        canvas         │ motion  │
+   └─────────┘                       └─────────┘
+             view tools · values · copy
+
+   Both panels are equally wide, so the curve sits on the window's centre
+   line, under its title and above the bar that edits it.
+   ═══════════════════════════════════════════════════════════════ */
+.playground--wide {
+  --edge: 16px;
+  --panel-w: 224px;
+  --band: 92px; /* height kept clear for the top and bottom rows */
+}
+
+/* The curve is fitted inside this box (measured by StageFrame) */
 .wide-stage {
   position: fixed;
-  top: 80px;
-  bottom: 96px;
-  left: 252px;
-  right: 262px;
+  top: 72px;
+  bottom: 84px;
+  left: calc(var(--edge) * 2 + var(--panel-w));
+  right: calc(var(--edge) * 2 + var(--panel-w));
   pointer-events: none;
 }
 
-/* ══════════════════════════════════════════
-   Navbar
-   ══════════════════════════════════════════ */
-.navbar {
+.wide-stage--open {
+  left: var(--edge);
+  right: var(--edge);
+}
+
+/* ── Floating surfaces ── */
+.toolbar,
+.wide-title,
+.presets-panel,
+.motion-panel {
+  background: var(--color-bg-base);
+  border: 1px solid var(--color-border-main);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.toolbar {
   position: fixed;
-  top: 16px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 17px;
+  box-shadow: var(--shadow-md);
+}
+
+.toolbar__divider {
+  flex-shrink: 0;
+  width: 1px;
+  height: 24px;
+  margin: 0 6px;
+  background: var(--color-border-main);
+}
+
+.wide-app {
+  top: var(--edge);
+  right: var(--edge);
+}
+
+.wide-bar {
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* The wordmark sits on the canvas itself: it's a signature, not a control */
+.wide-brand {
+  position: fixed;
+  z-index: 10;
+  top: 29px;
+  left: calc(var(--edge) + 6px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  color: var(--color-text-main);
+  pointer-events: none;
+}
+
+.wide-brand svg {
+  color: var(--color-brand-base);
+}
+
+.wide-title {
+  position: fixed;
+  z-index: 10;
+  top: calc(var(--edge) + 4px); /* centred on the app toolbar beside it */
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 2px;
-  background: var(--color-bg-base);
-  border: 1px solid var(--color-border-main);
-  border-radius: 14px;
-  padding: 8px 10px;
-  box-shadow: var(--shadow-md);
-  z-index: 10;
-  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  min-height: 44px;
+  max-width: 340px;
+  padding: 0 18px;
+  border-radius: 100px;
+  box-shadow: var(--shadow-sm);
 }
 
-.navbar__logo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-brand-base);
-  padding: 4px 6px;
-  margin-right: 4px;
+.wide-title:has(.is-unsaved) {
+  padding-right: 6px;
 }
 
-.navbar__link {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 14px;
-  border-radius: 9px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--color-text-muted);
-  transition: color 0.15s ease, background 0.15s ease;
-  white-space: nowrap;
-}
-
-@media (hover: hover) {
-  .navbar__link:hover {
-    color: var(--color-text-main);
-    background: var(--color-bg-subtle);
-  }
-}
-
-.navbar__link--active {
-  color: var(--color-brand-base);
-  font-weight: 600;
-}
-
-/* ══════════════════════════════════════════
-   Top Controls
-   ══════════════════════════════════════════ */
-.top-controls {
+/* ── Values in the bottom bar ── */
+.values-bar {
   display: flex;
   align-items: center;
   gap: 4px;
-  background: var(--color-bg-base);
-  border: 1px solid var(--color-border-main);
-  border-radius: 16px;
-  padding: 6px;
-  box-shadow: var(--shadow-md);
-  z-index: 10;
-  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.top-controls__btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
-  color: var(--color-text-body);
-  transition: color 0.15s ease, background 0.15s ease;
+.values-bar .value-field {
+  width: 82px;
 }
 
-@media (hover: hover) {
-  .top-controls__btn:hover {
-    color: var(--color-text-main);
-    background: var(--color-bg-subtle);
-  }
+/* One gap separates the two handles' values */
+.values-bar__divider {
+  width: 6px;
 }
 
-.top-controls__btn:active {
-  background: var(--color-bg-subtle);
+.values-bar .copy-btn {
+  margin-left: 8px;
 }
 
-.top-controls__btn--active,
-.top-controls__btn--active:hover,
-.top-controls__btn--active:active {
-  color: var(--color-bg-base);
-  background: var(--color-brand-base);
+/* ── Side panels ── */
+.side-panel {
+  width: var(--panel-w);
+  transition: opacity 0.2s ease, translate 0.2s var(--ease-out), visibility 0.2s;
 }
 
-/* Reset button — glows brand while the view is off-default, cueing the click.
-   When not active it's a plain toolbar button (default hover, click no-ops). */
-.top-controls__btn--reset-active {
-  position: relative;
-  color: var(--color-bg-base);
-  background: var(--color-brand-base);
-}
+.side-panel--left  { left: var(--edge); }
+.side-panel--right { right: var(--edge); }
 
-/* The glow is a fixed shadow on a pseudo-element whose opacity pulses:
-   opacity animates on the compositor, while an animated box-shadow would
-   repaint every frame for as long as the view is off-default. */
-.top-controls__btn--reset-active::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: 0 0 11px 3px rgba(var(--color-brand-base-rgb), 0.55);
+/* `translate` is separate from the transform the drag code writes */
+.side-panel.is-hidden {
   opacity: 0;
-  pointer-events: none;
-  animation: resetGlowPulse 1.8s ease-in-out infinite;
+  visibility: hidden;
 }
 
-.top-controls__btn--reset-active:hover,
-.top-controls__btn--reset-active:active {
-  color: var(--color-bg-base);
-  background: var(--color-brand-base);
-  filter: brightness(1.06);
-}
+.side-panel--left.is-hidden  { translate: -16px 0; }
+.side-panel--right.is-hidden { translate: 16px 0; }
 
-@keyframes resetGlowPulse {
-  0%, 100% { opacity: 0; }
-  50%      { opacity: 1; }
-}
-
-.top-controls__divider {
-  width: 1px;
-  height: 24px;
-  background: var(--color-border-main);
-  margin: 0 2px;
-  flex-shrink: 0;
-}
-
-/* ══════════════════════════════════════════
-   Presets Panel
-   ══════════════════════════════════════════ */
-.presets-panel {
-  /* position:fixed is now on the .draggable-panel--presets wrapper;
-     the panel itself is just a normal block inside that wrapper. */
-  height: 640px;
-  width: 220px;
-  background: var(--color-bg-base);
-  border: 1px solid var(--color-border-main);
-  border-radius: 16px;
-  box-shadow: var(--shadow-lg);
-  z-index: 10;
+.presets-panel,
+.motion-panel {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  /* Never taller than the window allows (short laptop screens) */
-  max-height: calc(100vh - 120px);
-  max-height: calc(100dvh - 120px);
-  /* Top: clear the drag-handle line. Bottom: reserved gap the scroll
-     list can't reach into (list is flex:1, so it ends above this pad). */
-  padding-top: 8px;
-  padding-bottom: 16px;
-  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  max-height: calc(100dvh - 2 * var(--band));
+  padding: 22px 14px 14px; /* the drag handle sits in the top padding */
+  border-radius: 18px;
+  box-shadow: var(--shadow-lg);
 }
 
-.presets-panel__header {
-  padding: 14px 14px 10px;
+.panel-title {
   flex-shrink: 0;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  color: var(--color-text-main);
 }
 
-.presets-panel__title {
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--color-text-muted);
-  text-transform: uppercase;
+.presets-panel {
+  padding-bottom: 0;
 }
 
 .presets-panel__list {
-  position: relative; /* anchor for the sliding pill */
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  overflow-y: scroll; /* always reserved – prevents layout shift on show */
-  padding: 4px 10px 4px 14px; /* 10px right + 4px scrollbar = 14px visual right gap, matching left */
-  /* Firefox – hide thumb until panel hover */
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-  transition: scrollbar-color 0.2s ease;
+  --tile-h: 58px;
+  position: relative; /* tiles' offsets are measured against the list */
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 8px;
+  min-height: 0;
+  margin: 0 -14px;
+  padding: 5px 14px 14px;
+  overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: none;
 }
 
-/* Reveal thumb when user hovers the whole panel */
-@media (hover: hover) {
-  .presets-panel:hover .presets-panel__list {
-    scrollbar-color: var(--color-text-muted) transparent;
-  }
-}
-
-/* WebKit (Chrome, Edge, Safari) */
 .presets-panel__list::-webkit-scrollbar {
-  width: 4px;
+  display: none;
 }
 
-.presets-panel__list::-webkit-scrollbar-track {
-  background: transparent;
+.motion-panel {
+  gap: 14px;
 }
 
-.presets-panel__list::-webkit-scrollbar-thumb {
-  background: transparent;
-  border-radius: 100px;
+.motion-panel .panel-title {
+  margin-bottom: -4px;
 }
 
-@media (hover: hover) {
-  .presets-panel:hover .presets-panel__list::-webkit-scrollbar-thumb {
-    background: var(--color-text-muted);
-  }
-}
-
-.presets-panel__empty {
-  padding: 24px 12px;
-  font-size: 0.8rem;
-  color: var(--color-text-muted);
-  text-align: center;
-  line-height: 1.6;
-}
-
-/* Sliding active-state pill */
-.presets-panel__pill {
-  position: absolute;
-  left: 14px;
-  right: 10px;
-  border-radius: 12px;
-  background: var(--color-brand-base);
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* Custom Presets Deletion Styles */
-.preset-item-wrapper {
-  position: relative;
-  width: 100%;
-  z-index: 2;
-}
-
-@media (hover: hover) {
-  .preset-item-wrapper:hover {
-    z-index: 10;
-  }
-}
-
-.preset-item__delete-btn {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  background-color: var(--color-bg-base);
-  border: 1px solid var(--color-brand-base);
-  color: var(--color-text-muted);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
-  transition: all 0.2s ease;
-  z-index: 5;
-  opacity: 0;
-  pointer-events: none;
-}
-
-@media (hover: hover) {
-  .preset-item-wrapper:hover .preset-item__delete-btn {
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  .preset-item__delete-btn:hover {
-    background-color: color-mix(in srgb, var(--color-brand-base) 8%, var(--color-bg-base));
-    color: var(--color-brand-base);
-    transform: scale(1.1);
-  }
-}
-
-/* Touch screens (e.g. iPad in landscape): no hover to reveal it, so the
-   delete button is always there – with a larger hit area than it looks. */
-@media (hover: none) {
-  .preset-item__delete-btn {
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  .preset-item__delete-btn::after {
-    content: '';
-    position: absolute;
-    inset: -10px;
-  }
-}
-
-.preset-item {
-  position: relative;
-  z-index: 1; /* sit above the pill */
-  width: 100%;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 12px;
-  border-radius: 12px;
-  text-align: left;
-
-  background: var(--bg-overlay-subtle);
-  color: var(--color-text-main);
-  border: 1px solid var(--color-border-light);
-  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
-}
-
-@media (hover: hover) {
-  .preset-item-wrapper:hover .preset-item:not(.preset-item--active) {
-    border-color: var(--color-brand-base);
-    background: var(--bg-overlay-subtle-hover);
-  }
-}
-
-.preset-item:not(.preset-item--active):active {
-  background: var(--bg-overlay-subtle-hover);
-}
-
-.preset-item--active {
-  background: transparent; /* pill provides the fill */
-  color: var(--color-bg-base);
-  cursor: default;
-  border-color: transparent !important;
-}
-
-/* Mini curve SVG icon */
-.preset-icon {
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
+.motion-panel .motion-track {
+  height: 32px;
   border-radius: 10px;
-  padding: 6px;
-  background: var(--color-brand-wash);
-  color: var(--color-brand-base); /* currentColor provider */
-  transition: color 0.3s ease, background 0.3s ease;
 }
 
-.preset-item--active .preset-icon {
-  background: var(--fg-active-icon-bg);
-  color: var(--fg-active-icon); /* overrides currentColor for active */
-}
-
-/* Text group: name + values */
-.preset-item__text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  overflow: hidden;
-  /* Fixed height that can contain both name and subtext */
-  height: 36px;
-  justify-content: center;
-}
-
-.preset-item__name {
-  font-size: 0.85rem;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  /* Default: vertically centered (no transform needed since parent is centered) */
-  transform: translateY(9px);
-  transition: transform 0.25s ease;
-  flex-shrink: 0;
-}
-
-.preset-item--active .preset-item__name {
-  transform: translateY(0);
-}
-
-@media (hover: hover) {
-  .preset-item-wrapper:hover .preset-item__name {
-    transform: translateY(0);
-  }
-}
-
-.preset-item__values {
-  font-size: 0.68rem;
-  opacity: 0;
-  font-family: var(--font-sans);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transform: translateY(4px);
-  transition: opacity 0.25s ease, transform 0.25s ease;
-  flex-shrink: 0;
-}
-
-@media (hover: hover) {
-  .preset-item-wrapper:hover .preset-item__values {
-    opacity: 0.6;
-    transform: translateY(0);
-  }
-}
-
-.preset-item--active .preset-item__values {
-  opacity: 0.8;
-  transform: translateY(0);
-}
-
-/* ══════════════════════════════════════════
-   Save-Preset Button – standalone bottom-bar
-   action (brand-filled, icon-only, morph hover)
-   ══════════════════════════════════════════ */
-.save-preset-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  flex-shrink: 0;
-  border-radius: 16px;
-
-  /* Morph Base Extends */
-  background-color: var(--color-bg-base); /* Base revealed on hover */
-  color: var(--color-bg-base); /* Icon color (sits on var(--color-brand-base) ::before) */
-  border: 1px solid transparent;
-  box-shadow: var(--shadow-brand-sm);
-}
-
-.save-preset-btn::before {
-  background-color: var(--color-brand-base); /* Base Visible */
-}
-
-@media (hover: hover) {
-  .save-preset-btn:hover {
-    color: var(--color-brand-base);
-    border-color: var(--color-brand-base);
-    box-shadow: var(--shadow-brand-md);
-  }
-}
-
-.save-preset-btn:active {
-  box-shadow: var(--shadow-brand-sm);
-}
-
-.save-preset-btn--disabled {
-  background-color: var(--color-border-light) !important;
-  color: var(--color-text-muted) !important;
-  box-shadow: none !important;
-  cursor: not-allowed !important;
-  opacity: 0.5;
-}
-
-.save-preset-btn--disabled::before {
-  background-color: transparent !important;
-  opacity: 0 !important;
-}
-
-/* ══════════════════════════════════════════
-   Right panels – flex column, vertically centered.
-   Full viewport height + justify-content (NOT translateY)
-   keeps a transform off this container: a transform here would
-   become the containing block for the drag-ghost's position:fixed
-   and misplace it. pointer-events passthrough lets the gaps stay
-   click-through to the curve behind.
-   ══════════════════════════════════════════ */
-.right-panels {
-  position: fixed;
-  top: 72px;
-  bottom: 92px;
-  right: 16px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 10px;
-  z-index: 10;
-  pointer-events: none;
-}
-
-/* Panels themselves stay interactive */
-.right-panels > * {
-  pointer-events: auto;
-}
-
-/* ── Shared animation panel card ── */
-.anim-panel {
-  width: 230px;
-  background: var(--color-bg-base);
-  border: 1px solid var(--color-border-main);
-  border-radius: 16px;
-  box-shadow: var(--shadow-lg);
-  /* Extra top padding so content clears the drag-handle line */
-  padding: 22px 14px 16px;
-  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-  cursor: pointer;
-}
-
-/* Every child of an anim-panel inherits pointer unless explicitly overridden */
-.anim-panel,
-.anim-panel * {
-  cursor: pointer;
-}
-
-/* Duration pill (both clickable button and active input) get text cursor */
-.anim-panel .duration-pill,
-.anim-panel .duration-pill--editing {
-  cursor: text;
-}
-
-@media (hover: hover) {
-  .anim-panel:hover {
-    border-color: var(--color-brand-base);
-    box-shadow: var(--shadow-lg), 0 0 0 1px var(--color-brand-base);
-  }
-}
-
-.anim-panel__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-
-.anim-panel__label {
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-
-.anim-panel__icon {
-  color: var(--fg-icon-muted);
-  display: flex;
-  align-items: center;
-}
-
-.anim-panel__body {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* ── Translate track ── */
-.translate-track {
-  position: relative;
-  width: 100%;
-  height: 28px;
-  background: var(--color-border-light);
-  border-radius: 100px;
-}
-
-/* The rail spans exactly the indicator's travel (track − 2×3 px inset −
-   40 px indicator), so the engine moves it with translateX(progress × 100%). */
-.translate-track__rail {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: calc(100% - 46px);
-  height: 22px;
-  will-change: transform;
-}
-
-.translate-track__indicator {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 40px;
-  height: 22px;
-  background: var(--color-brand-base);
-  border-radius: 100px;
-}
-
-/* ── Scale box ── */
-.scale-box {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  background: var(--color-border-light);
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px;
-  overflow: hidden; /* circle clips here on overshoot – intentional */
-}
-
-/* Fixed size; the engine animates transform: scale() on it */
-.scale-box__circle {
-  width: min(140px, 78%);
-  aspect-ratio: 1 / 1;
-  background: var(--color-brand-base);
-  border-radius: 50%;
-  flex-shrink: 0;
-  will-change: transform;
-}
-
-/* ── Opacity track ── */
-.opacity-track {
-  width: 100%;
-  height: 38px;
-  background: var(--color-border-light);
-  border-radius: 100px;
-  padding: 5px;
-}
-
-.opacity-track__pill {
-  width: 100%;
-  height: 100%;
-  background: var(--color-brand-base);
-  border-radius: 100px;
-  will-change: opacity;
-}
-
-/* ══════════════════════════════════════════
-   Curve Values Bar
-   ══════════════════════════════════════════ */
-.curve-values-bar {
-  display: flex;
-  align-items: stretch;
-  background: var(--color-bg-base);
-  border: 1px solid var(--color-border-main);
-  border-radius: 16px;
-  padding: 6px;
-  gap: 4px;
-  box-shadow: var(--shadow-lg);
-  z-index: 10;
-  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-}
-
-/* Vertical divider before the copy button — matches top-controls__divider */
-.curve-values-bar__divider {
-  width: 1px;
-  height: 24px;
-  align-self: center;
-  background: var(--color-border-main);
-  border-radius: 99px;
-  margin: 0 2px;
-  flex-shrink: 0;
-}
-
-/* Copy button — matches top-controls__btn style */
-.curve-values-bar__copy-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
-  color: var(--color-text-body);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  flex-shrink: 0;
-  perspective: 300px;
-  transition: color 0.15s ease, background 0.15s ease, transform 0.1s ease;
-}
-
-@media (hover: hover) {
-  .curve-values-bar__copy-btn:hover {
-    color: var(--color-text-main);
-    background: var(--color-bg-subtle);
-  }
-}
-
-.curve-values-bar__copy-btn:active {
-  transform: scale(0.92);
-}
-
-.curve-values-bar__copy-btn--copied {
-  color: var(--color-brand-base);
-  background: var(--color-brand-wash);
-  animation: copyFlip 0.35s ease-out;
-}
-
-.curve-values-bar__copy-btn--copied:hover {
-  color: var(--color-brand-base);
-  background: var(--color-brand-wash);
-}
-
-/* Flip-card: starts edge-on (hiding the icon swap), then flips into view */
-@keyframes copyFlip {
-  0%   { transform: rotateY(90deg) scale(0.95); }
-  60%  { transform: rotateY(-8deg) scale(1); }
-  100% { transform: rotateY(0deg) scale(1); }
-}
-
-
-.curve-value-box {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 4px;
-  min-width: 84px;
-}
-
-/* Subtle separators between boxes – 2px thick, half-height, rounded */
-.curve-value-box + .curve-value-box::before {
-  content: '';
-  position: absolute;
-  left: -2px; /* centered on the 4px gap */
-  top: 25%;
-  height: 50%;
-  width: 2px;
-  background: var(--color-border-dark);
-  border-radius: 99px;
-}
-
-.curve-value-box__input {
-  width: 72px;
-  border: none;
-  background: transparent;
-  font-size: 1.05rem;
-  color: var(--color-text-input);
-  text-align: center;
-  font-family: inherit;
-  padding: 2px 4px;
-  border-radius: 6px;
-  cursor: text;
-  outline: none;
-  transition: color 0.15s ease, font-weight 0.15s ease;
-  /* Remove native number spinners */
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-
-.curve-value-box__input--is-dragged {
-  color: var(--color-brand-base);
-  font-weight: 700;
-}
-
-.curve-value-box__input:focus {
-  outline: none;
-  background: transparent;
-  box-shadow: none;
-}
-
-.curve-value-box__input::-webkit-outer-spin-button,
-.curve-value-box__input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-/* ══════════════════════════════════════════
-   Duration Panel
-   ══════════════════════════════════════════ */
-
-/* Editable pill – display mode (button) */
-.duration-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 10px;
-  border-radius: 100px;
-  background: var(--color-bg-inset);
-  color: var(--color-brand-base);
-  font-size: 0.8rem;
-  font-weight: 700;
-  font-family: inherit;
-  border: 1.5px solid transparent;
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.1s ease;
-  white-space: nowrap;
-}
-
-.duration-pill:active {
-  background: var(--color-brand-base);
-  color: var(--color-bg-base);
-  border-color: transparent;
-}
-
-@media (hover: hover) {
-  .duration-pill:hover {
-    background: var(--color-brand-base);
-    color: var(--color-bg-base);
-    border-color: transparent;
-  }
-}
-
-.duration-pill:active {
-  transform: scale(0.95);
-}
-
-/* Editing mode – same pill shape but with a real input inside */
-.duration-pill--editing {
-  width: 62px;
-  text-align: center;
-  padding: 3px 8px;
-  border-radius: 100px;
-  background: var(--color-brand-base);
-  color: var(--color-text-inverse);
-  font-size: 0.8rem;
-  font-weight: 700;
-  font-family: inherit;
-  border: 1.5px solid transparent;
-  outline: none;
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-
-.duration-pill--editing::-webkit-outer-spin-button,
-.duration-pill--editing::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-/* Slider wrapper */
-.duration-slider-wrap {
-  width: 100%;
-  padding: 2px 0;
-}
-
-/* Range input – custom styled. The input itself is a tall transparent hit
-   area (easy to grab with a thumb); the visible 5 px bar is its track. */
-.duration-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  display: block;
-  width: 100%;
-  height: 24px;
-  margin: -9.5px 0; /* lays out as the 5 px bar; the extra height is hit area only */
-  background: transparent;
-  outline: none;
-  cursor: pointer;
-  touch-action: pan-y; /* horizontal drags belong to the slider */
-}
-
-.duration-slider:focus-visible {
-  outline: 2px solid var(--color-brand-base);
-  outline-offset: 2px;
-  border-radius: 100px;
-}
-
-.duration-slider::-webkit-slider-runnable-track {
-  height: 5px;
-  border-radius: 100px;
-  /* Filled portion in accent, unfilled in light gray */
-  background: linear-gradient(
-    to right,
-    var(--color-brand-base) var(--fill-pct, 0%),
-    var(--color-border-main) var(--fill-pct, 0%)
-  );
-}
-
-.duration-slider::-moz-range-track {
-  height: 5px;
-  border-radius: 100px;
-  background: var(--color-border-main);
-}
-
-.duration-slider::-moz-range-progress {
-  height: 5px;
-  border-radius: 100px;
-  background: var(--color-brand-base);
-}
-
-/* Thumb – WebKit */
-.duration-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 18px;
-  height: 18px;
-  margin-top: -6.5px; /* centre on the 5 px track */
-  border-radius: 50%;
-  background: var(--color-bg-base);
-  border: 2.5px solid var(--color-brand-base);
-  box-shadow: 0 1px 6px rgba(var(--color-brand-base-rgb), 0.35);
-  transition: box-shadow 0.15s ease, transform 0.1s ease;
-}
-
-@media (hover: hover) {
-  .duration-slider::-webkit-slider-thumb:hover {
-    box-shadow: 0 2px 10px rgba(var(--color-brand-base-rgb), 0.5);
-    transform: scale(1.1);
-  }
-}
-
-.duration-slider:active::-webkit-slider-thumb {
-  transform: scale(1.05);
-}
-
-/* Thumb – Firefox */
-.duration-slider::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--color-bg-base);
-  border: 2.5px solid var(--color-brand-base);
-  box-shadow: 0 1px 6px rgba(var(--color-brand-base-rgb), 0.35);
-  cursor: pointer;
-  transition: box-shadow 0.15s ease;
-}
-
-@media (hover: hover) {
-  .duration-slider::-moz-range-thumb:hover {
-    box-shadow: 0 2px 10px rgba(var(--color-brand-base-rgb), 0.5);
-  }
-}
-
-/* Fingers: a bigger thumb that's easier to see and grab */
-@media (pointer: coarse) {
-  .duration-slider {
-    height: 32px;
-    margin: -13.5px 0;
-  }
-
-  .duration-slider::-webkit-slider-thumb {
-    width: 24px;
-    height: 24px;
-    margin-top: -9.5px;
-  }
-
-  .duration-slider::-moz-range-thumb {
-    width: 24px;
-    height: 24px;
-  }
-
-  /* 16 px stops iOS from zooming the page when the field gets focus */
-  .duration-pill--editing {
-    font-size: 16px;
-    width: 72px;
-  }
-}
-
-/* ══════════════════════════════════════════
-   Wide layout on short screens (e.g. 1280×720, 1366×600 windows):
-   tighten the right column so it fits between toolbar and bottom bar.
-   (At ≥ 768 px the original column fits as designed.)
-   ══════════════════════════════════════════ */
-@media (max-height: 767px) {
-  .right-panels {
-    gap: 8px;
-  }
-
-  .anim-panel {
-    padding: 20px 14px 12px;
-  }
-
-  .anim-panel__header {
-    margin-bottom: 8px;
-  }
-
-  .scale-box {
-    aspect-ratio: auto;
-    height: 150px;
-  }
-
-  .scale-box__circle {
-    width: min(110px, 78%);
-  }
-}
-
+/* Short windows: smaller previews, so nothing has to scroll */
 @media (max-height: 679px) {
-  .scale-box {
-    height: 104px;
+  .motion-panel {
+    gap: 10px;
   }
 
-  .scale-box__circle {
-    width: min(76px, 78%);
+  .motion-panel .preview__box:not(.preview__box--fade) {
+    height: 76px;
+  }
+
+  .motion-panel .preview__box--fade {
+    height: 32px;
+  }
+
+  .motion-panel .motion-track {
+    height: 24px;
   }
 }
-

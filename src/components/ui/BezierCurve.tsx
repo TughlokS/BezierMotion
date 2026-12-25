@@ -67,8 +67,7 @@ const viewOf = (L: Live) => computeView({ frame: L.frame, panX: L.panX, panY: L.
 const BezierCurve: React.FC = () => {
   const { curveValues, setCurveValues, activeHandle, setActiveHandle, setHoveredHandle } = useCurve();
   const {
-    panOffsetPx, setPanOffsetPx, panOffsetXPx, setPanOffsetXPx, zoom, setZoom,
-    frame, isResettingView, cancelViewReset,
+    panOffsetPx, panOffsetXPx, zoom, moveView, frame, cancelViewReset,
   } = useView();
   const { snapToGrid, snapStep } = usePlayground();
 
@@ -153,11 +152,9 @@ const BezierCurve: React.FC = () => {
     }
     if (pending.current.view) {
       pending.current.view = false;
-      setPanOffsetXPx(L.panX);
-      setPanOffsetPx(L.panY);
-      setZoom(L.zoom);
+      moveView({ panX: L.panX, panY: L.panY, zoom: L.zoom });
     }
-  }, [setCurveValues, setPanOffsetXPx, setPanOffsetPx, setZoom]);
+  }, [setCurveValues, moveView]);
 
   const schedule = useCallback(() => {
     if (!flushRaf.current) flushRaf.current = requestAnimationFrame(flush);
@@ -179,7 +176,7 @@ const BezierCurve: React.FC = () => {
   const zoomBy = useCallback((factor: number, anchorY: number) => {
     const L = live.current;
     const s0 = L.zoom;
-    const s1 = clamp(s0 * factor, ZOOM_MIN, ZOOM_MAX);
+    const s1 = clamp(s0 * factor, Math.min(ZOOM_MIN, s0), ZOOM_MAX);
     if (s1 === s0) return;
     const k = s1 / s0;
     const v0 = computeView({ frame: L.frame, panX: L.panX, panY: L.panY, zoom: s0 });
@@ -302,7 +299,7 @@ const BezierCurve: React.FC = () => {
         const midY = (pa.y + pb.y) / 2;
         const dist = Math.max(1, Math.hypot(pa.x - pb.x, pa.y - pb.y));
         const v0 = viewOf(live.current);
-        const s1 = clamp(L.zoom * (dist / g.lastDist), ZOOM_MIN, ZOOM_MAX);
+        const s1 = clamp(L.zoom * (dist / g.lastDist), Math.min(ZOOM_MIN, L.zoom), ZOOM_MAX);
         const k = s1 / L.zoom;
         // Keep the world point under the previous midpoint under the new midpoint.
         const ox1 = midX - (g.lastMidX - v0.originX) * k;
@@ -428,6 +425,7 @@ const BezierCurve: React.FC = () => {
   const springCfg = useRef<SpringConfig>(SOFT_SPRING);
   const mounted = useRef(false);
   const prevFrame = useRef(frame);
+  const prevView = useRef({ originX, originY, unitPx });
 
   const writeGeometry = useCallback((g: Float64Array) => {
     const a0 = fmt(g[0]), a1 = fmt(g[1]), b0 = fmt(g[2]), b1 = fmt(g[3]);
@@ -483,9 +481,23 @@ const BezierCurve: React.FC = () => {
       markResizing();
     }
 
+    // When the view itself moves, carry the drawn curve along with it, so the
+    // spring only ever animates the curve and never trails behind the grid.
+    const from = prevView.current;
+    const viewMoved = from.originX !== originX || from.originY !== originY || from.unitPx !== unitPx;
+    if (viewMoved) {
+      const d = display.current, v = velocity.current, k = unitPx / from.unitPx;
+      for (let i = 0; i < G; i += 2) {
+        d[i] = originX + (d[i] - from.originX) * k;
+        d[i + 1] = originY + (d[i + 1] - from.originY) * k;
+        v[i] *= k;
+        v[i + 1] *= k;
+      }
+      prevView.current = { originX, originY, unitPx };
+    }
+
     const interactive =
-      gesture.current.kind !== 'none' || cooldown.current || zooming.current ||
-      resizing.current || isResettingView;
+      gesture.current.kind !== 'none' || cooldown.current || zooming.current || resizing.current;
     const snapDragging = snapToGrid && activeHandle !== null;
 
     if (!mounted.current || (interactive && !snapDragging)) {
@@ -500,6 +512,7 @@ const BezierCurve: React.FC = () => {
       return;
     }
 
+    if (viewMoved) writeGeometry(display.current);
     springCfg.current = snapDragging ? SNAP_SPRING : SOFT_SPRING;
     runSpring();
   });
@@ -519,8 +532,8 @@ const BezierCurve: React.FC = () => {
 
   // Axis labels sit closer to the curve when it's small (phones), so they
   // stay inside the stage margins instead of running off-screen.
-  const labelGapX = clamp(Math.round(unitPx * 0.13), 30, 52);
-  const labelGapY = clamp(Math.round(unitPx * 0.12), 32, 48);
+  const labelGapX = clamp(Math.round(unitPx * 0.1), 28, 48);
+  const labelGapY = clamp(Math.round(unitPx * 0.1), 30, 48);
   const labelProgressX = (p0x + p3x) / 2;
   const labelProgressY = p0y + labelGapY;
   const labelTimeX     = p0x - labelGapX;

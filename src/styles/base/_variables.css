@@ -15,6 +15,7 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1); /* iOS sheet-like settle */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);   /* presses, menus, small moves */
 
   /* ──────────────────────────────────────────
      Brand & Accents
@@ -22,6 +23,8 @@
   --color-brand-base:       #f5715f; /* Primary coral used for curves, active states, main buttons */
   --color-brand-hover:      #e05a48; /* Darker coral for hover states */
   --color-brand-active:     #cc4b3a; /* Deep coral for pressed / active states */
+  --color-brand-solid:      #d34431; /* Fill behind white text (4.5:1 or better) */
+  --color-brand-ink:        color-mix(in srgb, var(--color-brand-solid) 88%, black); /* Accent-coloured text and icons */
   --color-brand-light:      #fef0ee; /* Very pale coral for subtle panel hovers */
   --color-brand-base-rgb:   245, 113, 95; /* RGB channels for alpha compositing */
 
@@ -41,7 +44,7 @@
   --color-text-main:    #4b5466; /* Darkest text (headings, active names) */
   --color-text-body:    #2e2e2e; /* Standard text */
   --color-text-input:   #505050; /* Input value text */
-  --color-text-muted:   #aaaaaa; /* Labels, titles, placeholders */
+  --color-text-muted:   #667085; /* Labels, hints, placeholders (4.5:1 or better on white) */
   --color-text-inverse: #ffffff; /* Text on brand backgrounds */
 
   /* Borders & Dividers */
@@ -96,6 +99,8 @@
    ────────────────────────────────────────── */
 [data-theme="dark"] {
   color-scheme: dark;
+
+  --color-brand-ink: color-mix(in srgb, var(--color-brand-base) 78%, white);
 
   /* Backgrounds */
   --color-bg-base:      #1c1e24; /* Very dark slate, almost black */

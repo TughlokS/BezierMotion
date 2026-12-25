@@ -6,9 +6,11 @@ import { useThemeColor } from '../hooks/useThemeColor';
 import { storage } from '../utils/storage';
 import { tween } from '../utils/spring';
 import { haptic } from '../utils/haptics';
+import { presetMatches } from '../utils/presetMatch';
 import { PRECISION_OPTIONS, LOOP_PAUSE_OPTIONS, SNAP_STEP_OPTIONS } from '../constants';
 import type { TweenHandle } from '../utils/spring';
-import type { Frame } from '../utils/viewTransform';
+import { fitView, handlesInView, sameView } from '../utils/viewTransform';
+import type { Frame, PanZoom } from '../utils/viewTransform';
 import type { CopyFormat } from '../types/settings';
 
 // localStorage keys
@@ -64,29 +66,20 @@ const DEFAULT_PRESETS: Preset[] = [
   { id: 'bounce',          title: 'Bounce',          bezierValue: { cp1: { X: 0.5, Y: 2.2  }, cp2: { X: 0,   Y: 0   } }, isFavorite: false, isLocked: true },
 ];
 
-const presetMatches = (p: Preset, v: CurveValues) =>
-  Math.abs(p.bezierValue.cp1.X - v[0]) < 1e-4 &&
-  Math.abs(p.bezierValue.cp1.Y - v[1]) < 1e-4 &&
-  Math.abs(p.bezierValue.cp2.X - v[2]) < 1e-4 &&
-  Math.abs(p.bezierValue.cp2.Y - v[3]) < 1e-4;
-
 // ── Context shapes ───────────────────────────
 
 export interface ViewState {
   panOffsetPx: number;
-  setPanOffsetPx: (v: number) => void;
   panOffsetXPx: number;
-  setPanOffsetXPx: (v: number) => void;
   zoom: number;
-  setZoom: (v: number) => void;
+  /** the user panned or zoomed */
+  moveView: (v: PanZoom) => void;
   /** Stage rectangle (viewport px) the curve is fitted and centred in */
   frame: Frame;
   setFrame: (f: Frame) => void;
-  /** true when the view (pan or zoom) is not at its default — drives the Reset button glow */
+  /** true when the user moved the view, or a handle was dragged out of it — drives Reset view */
   canResetView: boolean;
-  /** true while the reset animation is playing (lets the curve track it without spring lag) */
-  isResettingView: boolean;
-  /** animate pan + zoom back to defaults (no-op if already at default) */
+  /** animate pan + zoom back to the view that fits the curve (no-op if already there) */
   resetView: () => void;
   /** stop an in-progress reset animation (called when the user interacts) */
   cancelViewReset: () => void;
@@ -95,6 +88,8 @@ export interface ViewState {
 export interface CurveState {
   curveValues: CurveValues;
   setCurveValues: (v: CurveValues) => void;
+  /** set a whole new curve (preset, typed value) and bring its handles into view */
+  applyCurve: (v: CurveValues) => void;
   activeHandle: HandleId | null;
   setActiveHandle: (h: HandleId | null) => void;
   hoveredHandle: HandleId | null;
@@ -354,6 +349,76 @@ export const PlaygroundProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     syncThemeColorMeta();
   }, [isDarkResolved]);
 
+  // ── View: pan / zoom / stage frame ─────────
+  // Until the user moves it, the view is derived: whatever fits `fittedCurve`
+  // in the current frame. That way it follows resizes and dock folds for free.
+  const [movedView, setMovedView] = useState<PanZoom | null>(null);
+  const [fittedCurve, setFittedCurve] = useState<CurveValues>(session.curve);
+  const [isFitting, setIsFitting] = useState(false);
+  const [frame, setFrameState] = useState<Frame>(() => ({
+    x: 0, y: 0, w: window.innerWidth, h: window.innerHeight,
+  }));
+  const setFrame = useCallback((f: Frame) => {
+    setFrameState(prev =>
+      prev.x === f.x && prev.y === f.y && prev.w === f.w && prev.h === f.h ? prev : f);
+  }, []);
+
+  const view = useMemo(() => movedView ?? fitView(frame, fittedCurve), [movedView, frame, fittedCurve]);
+  const isMovedByUser = movedView !== null && !isFitting;
+  const canResetView = useMemo(() => !sameView(view, fitView(frame, curveValues))
+    && (isMovedByUser || (!isFitting && !handlesInView(frame, view, curveValues))),
+  [view, frame, curveValues, isMovedByUser, isFitting]);
+
+  // Mirrors so the callbacks below can stay stable.
+  const viewRef = useRef({ view, frame, isMovedByUser, curve: curveValues });
+  useEffect(() => {
+    viewRef.current = { view, frame, isMovedByUser, curve: curveValues };
+  }, [view, frame, isMovedByUser, curveValues]);
+  const fitAnimRef = useRef<TweenHandle | null>(null);
+
+  /** Glide to the view that fits `curve`. */
+  const fitTo = useCallback((curve: CurveValues) => {
+    fitAnimRef.current?.stop();
+    fitAnimRef.current = null;
+    const from = viewRef.current.view;
+    const settle = () => {
+      fitAnimRef.current = null;
+      setFittedCurve(curve);
+      setMovedView(null);
+      setIsFitting(false);
+    };
+    if (sameView(from, fitView(viewRef.current.frame, curve))) return settle();
+    setIsFitting(true);
+    setMovedView(from);
+    fitAnimRef.current = tween((p) => {
+      const to = fitView(viewRef.current.frame, curve); // the frame can change on the way
+      setMovedView({
+        panX: from.panX + (to.panX - from.panX) * p,
+        panY: from.panY + (to.panY - from.panY) * p,
+        zoom: from.zoom + (to.zoom - from.zoom) * p,
+      });
+    }, settle);
+  }, []);
+
+  const moveView = useCallback((v: PanZoom) => setMovedView(v), []);
+  const resetView = useCallback(() => fitTo(viewRef.current.curve), [fitTo]);
+
+  const cancelViewReset = useCallback(() => {
+    if (!fitAnimRef.current) return;
+    fitAnimRef.current.stop();
+    fitAnimRef.current = null;
+    setIsFitting(false);
+  }, []);
+
+  useEffect(() => () => fitAnimRef.current?.stop(), []);
+
+  const applyCurve = useCallback((v: CurveValues) => {
+    setCurveValues(v);
+    // A view the user chose stays, as long as the new handles are in it
+    const { view: current, frame: f, isMovedByUser: moved } = viewRef.current;
+    if (!moved || !handlesInView(f, current, v)) fitTo(v);
+  }, [fitTo]);
+
   // ── Presets ────────────────────────────────
   const [customPresets, setCustomPresets] = useLocalStorage<Preset[]>(CUSTOM_PRESETS_KEY, []);
   const presets = useMemo(() => [...DEFAULT_PRESETS, ...customPresets], [customPresets]);
@@ -369,12 +434,12 @@ export const PlaygroundProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     setSelectedPresetId(id);
     const preset = presetsRef.current.find(p => p.id === id);
     if (preset) {
-      setCurveValues([
+      applyCurve([
         preset.bezierValue.cp1.X, preset.bezierValue.cp1.Y,
         preset.bezierValue.cp2.X, preset.bezierValue.cp2.Y,
       ]);
     }
-  }, []);
+  }, [applyCurve]);
 
   const saveCustomPreset = useCallback(() => setSaveModalOpen(true), []);
 
@@ -451,72 +516,21 @@ export const PlaygroundProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   // ── Preview animation engine (writes straight to preview elements) ──
   useAnimationEngine(curveValues, duration, loopMode, loopPause);
 
-  // ── View: pan / zoom / stage frame ─────────
-  const [panOffsetPx, setPanOffsetPx] = useState(0);
-  const [panOffsetXPx, setPanOffsetXPx] = useState(0);
-  const [zoom, setZoom] = useState(1);
-  const [isResettingView, setIsResettingView] = useState(false);
-  const [frame, setFrameState] = useState<Frame>(() => ({
-    x: 0, y: 0, w: window.innerWidth, h: window.innerHeight,
-  }));
-  const setFrame = useCallback((f: Frame) => {
-    setFrameState(prev =>
-      prev.x === f.x && prev.y === f.y && prev.w === f.w && prev.h === f.h ? prev : f);
-  }, []);
-
-  // Mirrors so resetView() can stay a stable callback.
-  const viewRef = useRef({ zoom, panX: panOffsetXPx, panY: panOffsetPx });
-  useEffect(() => {
-    viewRef.current = { zoom, panX: panOffsetXPx, panY: panOffsetPx };
-  }, [zoom, panOffsetXPx, panOffsetPx]);
-  const resetAnimRef = useRef<TweenHandle | null>(null);
-
-  // View differs from default (1× zoom, no pan) → Reset button becomes active/glows.
-  const canResetView = Math.abs(zoom - 1) > 0.005 || panOffsetXPx !== 0 || panOffsetPx !== 0;
-
-  const cancelViewReset = useCallback(() => {
-    if (resetAnimRef.current) {
-      resetAnimRef.current.stop();
-      resetAnimRef.current = null;
-      setIsResettingView(false);
-    }
-  }, []);
-
-  const resetView = useCallback(() => {
-    const { zoom: startZoom, panX: startX, panY: startY } = viewRef.current;
-    if (Math.abs(startZoom - 1) <= 0.005 && startX === 0 && startY === 0) return; // already default
-    resetAnimRef.current?.stop();
-    setIsResettingView(true);
-    resetAnimRef.current = tween(
-      (p) => {
-        const q = 1 - p;
-        setPanOffsetXPx(startX * q);
-        setPanOffsetPx(startY * q);
-        setZoom(1 + (startZoom - 1) * q);
-      },
-      () => {
-        setIsResettingView(false);
-        resetAnimRef.current = null;
-      },
-    );
-  }, []);
-
-  useEffect(() => () => resetAnimRef.current?.stop(), []);
-
   // ── Context values (memoised so consumers only re-render on real changes) ──
   const viewValue = useMemo<ViewState>(() => ({
-    panOffsetPx, setPanOffsetPx,
-    panOffsetXPx, setPanOffsetXPx,
-    zoom, setZoom,
+    panOffsetPx: view.panY,
+    panOffsetXPx: view.panX,
+    zoom: view.zoom,
+    moveView,
     frame, setFrame,
-    canResetView, isResettingView, resetView, cancelViewReset,
-  }), [panOffsetPx, panOffsetXPx, zoom, frame, setFrame, canResetView, isResettingView, resetView, cancelViewReset]);
+    canResetView, resetView, cancelViewReset,
+  }), [view, moveView, frame, setFrame, canResetView, resetView, cancelViewReset]);
 
   const curveValue = useMemo<CurveState>(() => ({
-    curveValues, setCurveValues,
+    curveValues, setCurveValues, applyCurve,
     activeHandle, setActiveHandle,
     hoveredHandle, setHoveredHandle,
-  }), [curveValues, activeHandle, hoveredHandle]);
+  }), [curveValues, applyCurve, activeHandle, hoveredHandle]);
 
   const playgroundValue = useMemo<PlaygroundState>(() => ({
     duration, setDuration,

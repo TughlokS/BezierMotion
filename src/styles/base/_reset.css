@@ -55,6 +55,14 @@ button {
   touch-action: manipulation;
 }
 
+/* Browsers give form controls their own font; ours use the app's */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 ul,
 ol {
   list-style: none;

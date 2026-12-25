@@ -24,7 +24,7 @@ export const ThemeSettingsPanel: React.FC = () => {
 
   return (
     <div className="theme-settings-panel">
-      <h1 className="theme-settings-panel__title">Themes Settings</h1>
+      <h1 className="theme-settings-panel__title">Themes</h1>
 
       <div className="theme-settings-panel__body">
         <div className="theme-settings-panel__section">
