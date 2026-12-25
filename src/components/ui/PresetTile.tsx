@@ -1,12 +1,12 @@
 import React from 'react';
 import type { Preset } from '../../context/PlaygroundContext';
 import { presetValueString } from '../../utils/formatBezier';
-import CurveThumb from './CurveThumb';
+import PresetCanvas from './PresetCanvas';
 import { TrashIcon } from './icons';
 
 // ─────────────────────────────────────────────
-//  PresetTile – a preset shown as its curve, with the name underneath.
-//  Easings are recognised by shape, so the shape is the button. Shared by
+//  PresetTile – a card with a miniature of the editor canvas and the preset's
+//  name as its caption. Hovering or selecting it shows the handles. Shared by
 //  the wide panel (grid) and the compact dock (strip).
 // ─────────────────────────────────────────────
 
@@ -27,8 +27,8 @@ const PresetTile: React.FC<Props> = React.memo(({ preset, active, onSelect, onDe
       aria-label={`${preset.title}, ${presetValueString(preset)}`}
       title={`${preset.title}: ${presetValueString(preset)}`}
     >
-      <span className="preset-tile__thumb">
-        <CurveThumb cp1={preset.bezierValue.cp1} cp2={preset.bezierValue.cp2} />
+      <span className="preset-tile__canvas">
+        <PresetCanvas cp1={preset.bezierValue.cp1} cp2={preset.bezierValue.cp2} />
       </span>
       <span className="preset-tile__name">{preset.title}</span>
     </button>

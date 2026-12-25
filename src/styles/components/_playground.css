@@ -342,11 +342,12 @@ body.is-dragging-handle * {
 }
 
 .presets-panel__list {
-  --tile-h: 58px;
+  /* Shrinks on short windows so the six rows of built-in presets still fit */
+  --tile-h: clamp(42px, calc((100dvh - 2 * var(--band) - 278px) / 6), 60px);
   position: relative; /* tiles' offsets are measured against the list */
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 8px;
+  gap: 8px;
   min-height: 0;
   margin: 0 -14px;
   padding: 5px 14px 14px;
