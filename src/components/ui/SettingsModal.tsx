@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
-import { useScrollBetweenTabs } from '../../hooks/useScrollBetweenTabs';
+import { useScrollTabs } from '../../hooks/useScrollTabs';
+import TabSections from './TabSections';
 import { SETTINGS_CATEGORIES } from '../../types/settings';
 import type { SettingsCategoryId } from '../../types/settings';
 import './SettingsModal.css';
@@ -47,7 +48,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
     // Calculate dimensions immediately
     updatePill();
-    itemRefs.current.get(activeTab)?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    // Phones: keep the selected tab in the middle of the tab row
+    const nav = navRef.current;
+    const item = itemRefs.current.get(activeTab);
+    if (nav && item) {
+      nav.scrollTo({ left: item.offsetLeft - (nav.clientWidth - item.offsetWidth) / 2, behavior: 'smooth' });
+    }
 
     // Enable transitions after initial placement to avoid flash on mount
     const animId = requestAnimationFrame(() => setPillReady(true));
@@ -68,7 +74,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     }
   }, [isOpen]);
 
-  const contentRef = useScrollBetweenTabs(SETTINGS_CATEGORIES, activeTab, onTabChange, isOpen);
+  const { scrollerRef, pickTab } = useScrollTabs(activeTab, onTabChange, isOpen);
 
   const clickStartedOnBackdropRef = useRef(false);
 
@@ -88,8 +94,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   if (!isOpen) return null;
-
-  const ActiveComponent = SETTINGS_CATEGORIES.find((c) => c.id === activeTab)?.component || (() => null);
 
   return (
     <div 
@@ -131,7 +135,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     else itemRefs.current.delete(category.id);
                   }}
                   className={`settings-nav-item ${isActive ? 'is-active' : ''}`}
-                  onClick={() => onTabChange(category.id)}
+                  onClick={() => pickTab(category.id)}
                   aria-current={isActive ? 'page' : undefined}
                 >
                   {category.icon && <span className="settings-nav-icon">{category.icon}</span>}
@@ -142,8 +146,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </nav>
         </aside>
 
-        <main className="settings-content" ref={contentRef}>
-          <ActiveComponent />
+        <main className="settings-content">
+          <div className="settings-scroll" ref={scrollerRef}>
+            <TabSections tabs={SETTINGS_CATEGORIES} />
+          </div>
           <button className="settings-close-btn" onClick={onClose} aria-label="Close Settings">
             Done
           </button>

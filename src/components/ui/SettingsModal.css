@@ -155,20 +155,24 @@
 }
 
 /* Themes settings panel elements */
-.theme-settings-panel {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
+/* All tabs in one scroll area, so moving between them is plain scrolling */
+.settings-scroll {
+  position: relative; /* sections are measured against it */
   flex: 1;
   min-height: 0;
-  box-sizing: border-box;
+  padding-right: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }
 
-.theme-settings-panel__body {
-  flex-grow: 1;
-  overflow-y: auto;
-  padding-right: 8px;
-  scrollbar-gutter: stable;
+.settings-scroll__tab:not(:last-child) {
+  padding-bottom: 48px;
+}
+
+/* Tall enough to reach the top when its tab is picked */
+.settings-scroll__tab:last-child {
+  min-height: 100%;
 }
 
 .theme-settings-panel__title {
@@ -578,12 +582,12 @@
     padding: 0;
   }
 
-  /* The selected tab already names the page */
-  .theme-settings-panel__title {
+  /* At the top, the selected tab already names the page */
+  .settings-scroll__tab:first-child .theme-settings-panel__title {
     display: none;
   }
 
-  .theme-settings-panel__body {
+  .settings-scroll {
     padding: 20px calc(var(--safe-right) + var(--side)) calc(28px + var(--safe-bottom)) calc(var(--safe-left) + var(--side));
     scrollbar-gutter: auto;
     overscroll-behavior: contain;
@@ -741,7 +745,7 @@
     top: calc(var(--safe-top) + 6px);
   }
 
-  .theme-settings-panel__body {
+  .settings-scroll {
     padding-inline: max(var(--side), (100% - 640px) / 2);
   }
 }

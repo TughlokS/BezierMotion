@@ -108,7 +108,7 @@ export const GeneralSettingsPanel: React.FC = () => {
   // Auto-scroll scrollable body to fully reveal the dropdown when it opens
   useEffect(() => {
     if (isDropdownOpen && dropdownRef.current) {
-      const scrollable = dropdownRef.current.closest('.theme-settings-panel__body');
+      const scrollable = dropdownRef.current.closest('.settings-scroll');
       if (scrollable) {
         const timer = setTimeout(() => {
           const popover = dropdownRef.current?.querySelector('.copy-format-dropdown__popover');
@@ -133,7 +133,7 @@ export const GeneralSettingsPanel: React.FC = () => {
   // Auto-scroll scrollable body to fully reveal the custom editor wrapper when active
   useEffect(() => {
     if (isEditingCustom && dropdownRef.current) {
-      const scrollable = dropdownRef.current.closest('.theme-settings-panel__body');
+      const scrollable = dropdownRef.current.closest('.settings-scroll');
       if (scrollable) {
         const timer = setTimeout(() => {
           const wrapper = scrollable.querySelector('.preview-container-wrapper');

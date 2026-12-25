@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useMediaQuery } from '../../hooks';
-import { useScrollBetweenTabs } from '../../hooks/useScrollBetweenTabs';
+import { useScrollTabs } from '../../hooks/useScrollTabs';
+import TabSections from './TabSections';
 import { COMPACT_LAYOUT_QUERY } from '../../constants';
 import { CopyIcon, MagnetIcon, PanelsIcon, RecenterIcon, SlidersIcon, TrashIcon } from './icons';
 import './SettingsModal.css'; // Re-use settings modal styling for 100% design consistency
@@ -339,7 +340,7 @@ const SparkleIcon: React.FC = () => (
 const quickSteps = (compact: boolean): { icon: React.ReactNode; title: string; text: string }[] => [
   { icon: <StepPickIcon />,  title: 'Pick a preset',   text: compact ? 'Start from a classic easing in the Presets tab.' : 'Start from a classic easing in the left panel.' },
   { icon: <StepShapeIcon />, title: 'Shape the curve', text: 'Drag the two handles until it feels right.' },
-  { icon: <StepPlayIcon />,  title: 'Watch it move',   text: compact ? 'The dot under the name replays your curve on loop.' : 'The Motion panel replays your curve on loop.' },
+  { icon: <StepPlayIcon />,  title: 'Watch it move',   text: compact ? 'The bar under the name replays your curve on loop.' : 'The Motion panel replays your curve on loop.' },
   { icon: <StepCopyIcon />,  title: 'Copy & ship',     text: 'Press Copy and paste it into your code.' },
 ];
 
@@ -718,7 +719,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
   const [activeTab, setActiveTab] = useState<InfoCategoryId>('welcome');
   const [pill, setPill] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
   const [pillReady, setPillReady] = useState(false);
-  const contentRef = useScrollBetweenTabs(INFO_CATEGORIES, activeTab, setActiveTab, isOpen);
+  const { scrollerRef, pickTab } = useScrollTabs(activeTab, setActiveTab, isOpen);
   const clickStartedOnBackdropRef = useRef(false);
 
   // Escape key handler to close the modal
@@ -745,7 +746,12 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
     };
 
     updatePill();
-    itemRefs.current.get(activeTab)?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    // Phones: keep the selected tab in the middle of the tab row
+    const nav = navRef.current;
+    const item = itemRefs.current.get(activeTab);
+    if (nav && item) {
+      nav.scrollTo({ left: item.offsetLeft - (nav.clientWidth - item.offsetWidth) / 2, behavior: 'smooth' });
+    }
 
     const animId = requestAnimationFrame(() => setPillReady(true));
     window.addEventListener('resize', updatePill);
@@ -781,8 +787,6 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
   };
 
   if (!isOpen) return null;
-
-  const ActiveComponent = (INFO_CATEGORIES.find((c) => c.id === activeTab) ?? INFO_CATEGORIES[0]).component;
 
   return (
     <div 
@@ -824,7 +828,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
                     else itemRefs.current.delete(category.id);
                   }}
                   className={`settings-nav-item ${isActive ? 'is-active' : ''}`}
-                  onClick={() => setActiveTab(category.id)}
+                  onClick={() => pickTab(category.id)}
                   aria-current={isActive ? 'page' : undefined}
                 >
                   {category.icon && <span className="settings-nav-icon">{category.icon}</span>}
@@ -835,8 +839,10 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
           </nav>
         </aside>
 
-        <main className="settings-content" ref={contentRef}>
-          <ActiveComponent />
+        <main className="settings-content">
+          <div className="settings-scroll" ref={scrollerRef}>
+            <TabSections tabs={INFO_CATEGORIES} />
+          </div>
           <button className="settings-close-btn" onClick={onClose} aria-label="Close help">
             Done
           </button>
