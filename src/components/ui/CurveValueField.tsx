@@ -3,13 +3,13 @@ import { useCurve } from '../../context/PlaygroundContext';
 import type { CurveValues } from '../../context/PlaygroundContext';
 
 // ─────────────────────────────────────────────
-//  CurveValueField – one labelled, editable coordinate of the curve.
+//  CurveValueField – one editable coordinate of the curve.
 //  index: 0 = x1, 1 = y1, 2 = x2, 3 = y2
 // ─────────────────────────────────────────────
 
 const NAMES = ['x1', 'y1', 'x2', 'y2'];
 
-const CurveValueField: React.FC<{ index: 0 | 1 | 2 | 3; label?: string }> = ({ index, label = NAMES[index] }) => {
+const CurveValueField: React.FC<{ index: 0 | 1 | 2 | 3 }> = ({ index }) => {
   const { curveValues, applyCurve, activeHandle, hoveredHandle } = useCurve();
   const val = curveValues[index];
   const isX = index % 2 === 0;
@@ -44,7 +44,6 @@ const CurveValueField: React.FC<{ index: 0 | 1 | 2 | 3; label?: string }> = ({ i
 
   return (
     <label className={`value-field${highlighted ? ' is-highlighted' : ''}`}>
-      <span className="value-field__label" aria-hidden="true">{label}</span>
       <input
         className="value-field__input"
         type="text"

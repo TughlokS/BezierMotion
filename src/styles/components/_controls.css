@@ -197,15 +197,6 @@
   transition: background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.value-field__label {
-  flex-shrink: 0;
-  padding-left: 11px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-text-muted);
-  transition: color 0.15s ease;
-}
-
 .value-field__input {
   width: 100%;
   min-width: 0;
@@ -215,6 +206,7 @@
   outline: none;
   background: transparent;
   font-size: 15px;
+  text-align: center;
   font-variant-numeric: tabular-nums;
   color: var(--color-text-main);
 }
@@ -228,10 +220,6 @@
 /* The handle these values belong to is being hovered or dragged */
 .value-field.is-highlighted {
   background: rgba(var(--color-brand-base-rgb), 0.12);
-}
-
-.value-field.is-highlighted .value-field__label {
-  color: var(--color-brand-ink);
 }
 
 .value-field:focus-within {

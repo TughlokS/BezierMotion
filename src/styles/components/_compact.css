@@ -419,7 +419,7 @@
 
 .values-pane .value-field__input {
   height: 48px;
-  padding: 0 6px 0 7px;
+  padding: 0 6px;
   font-size: 16px;
 }
 
@@ -439,10 +439,6 @@
 
   .values-pane {
     gap: 10px;
-  }
-
-  .value-field__label {
-    padding-left: 9px;
   }
 }
 

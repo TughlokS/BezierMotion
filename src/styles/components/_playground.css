@@ -287,7 +287,7 @@ body.is-dragging-handle * {
 }
 
 .values-bar .value-field {
-  width: 82px;
+  width: 72px;
 }
 
 /* One gap separates the two handles' values */
