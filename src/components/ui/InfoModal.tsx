@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useMediaQuery } from '../../hooks';
+import { useScrollBetweenTabs } from '../../hooks/useScrollBetweenTabs';
 import { COMPACT_LAYOUT_QUERY } from '../../constants';
 import { CopyIcon, MagnetIcon, PanelsIcon, RecenterIcon, SlidersIcon, TrashIcon } from './icons';
 import './SettingsModal.css'; // Re-use settings modal styling for 100% design consistency
@@ -717,6 +718,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
   const [activeTab, setActiveTab] = useState<InfoCategoryId>('welcome');
   const [pill, setPill] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
   const [pillReady, setPillReady] = useState(false);
+  const contentRef = useScrollBetweenTabs(INFO_CATEGORIES, activeTab, setActiveTab, isOpen);
   const clickStartedOnBackdropRef = useRef(false);
 
   // Escape key handler to close the modal
@@ -833,7 +835,7 @@ export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
           </nav>
         </aside>
 
-        <main className="settings-content">
+        <main className="settings-content" ref={contentRef}>
           <ActiveComponent />
           <button className="settings-close-btn" onClick={onClose} aria-label="Close help">
             Done

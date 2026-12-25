@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 
 // ─────────────────────────────────────────────
@@ -19,7 +19,7 @@ type Direction = 1 | -1;
 const atEdge = (el: Element, dir: Direction) =>
   dir === 1 ? el.scrollTop + el.clientHeight >= el.scrollHeight - 1 : el.scrollTop <= 0;
 
-export function useScrollPastEdge(
+function useScrollPastEdge(
   rootRef: RefObject<HTMLElement | null>,
   scrollerSelector: string,
   enabled: boolean,
@@ -107,4 +107,39 @@ export function useScrollPastEdge(
       root.removeEventListener('touchcancel', onTouchCancel);
     };
   }, [rootRef, scrollerSelector, enabled]);
+}
+
+// ─────────────────────────────────────────────
+//  useScrollBetweenTabs – for the tabbed windows (settings, info): scrolling
+//  past the end of a tab opens the next one; past its top, the previous one,
+//  which then shows its end so the scroll feels continuous.
+//  Returns the ref for the element that holds the active tab's content.
+// ─────────────────────────────────────────────
+
+const TAB_BODY = '.theme-settings-panel__body';
+
+export function useScrollBetweenTabs<Id extends string>(
+  tabs: readonly { id: Id }[],
+  activeTab: Id,
+  onTabChange: (id: Id) => void,
+  isOpen: boolean,
+) {
+  const contentRef = useRef<HTMLElement>(null);
+  const openAtEndRef = useRef(false);
+
+  useScrollPastEdge(contentRef, TAB_BODY, isOpen, (dir) => {
+    const next = tabs[tabs.findIndex((t) => t.id === activeTab) + dir];
+    if (!next) return false;
+    openAtEndRef.current = dir === -1;
+    onTabChange(next.id);
+    return true;
+  });
+
+  useLayoutEffect(() => {
+    const body = contentRef.current?.querySelector(TAB_BODY);
+    if (body && openAtEndRef.current) body.scrollTop = body.scrollHeight;
+    openAtEndRef.current = false;
+  }, [activeTab]);
+
+  return contentRef;
 }
