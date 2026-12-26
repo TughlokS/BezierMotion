@@ -125,7 +125,7 @@ export function handlesInView(frame: Frame, view: PanZoom, [x1, y1, x2, y2]: Cur
 
 /**
  * The default view for a curve: the unit box fitted to the stage – or, when a
- * handle reaches past it (Elastic, Bounce…), zoomed out just enough that both
+ * handle reaches past it (Back, Bounce…), zoomed out just enough that both
  * handles can still be reached. On a phone they'd otherwise sit under the dock.
  */
 export function fitView(frame: Frame, curve: Curve): PanZoom {

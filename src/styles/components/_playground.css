@@ -342,7 +342,7 @@ body.is-dragging-handle * {
 }
 
 .presets-panel__list {
-  /* Shrinks on short windows so the six rows of built-in presets still fit */
+  /* Shrinks on short windows so at least six rows show at once */
   --tile-h: clamp(42px, calc((100dvh - 2 * var(--band) - 278px) / 6), 60px);
   position: relative; /* tiles' offsets are measured against the list */
   display: grid;
@@ -350,8 +350,13 @@ body.is-dragging-handle * {
   gap: 8px;
   min-height: 0;
   margin: 0 -14px;
-  padding: 5px 14px 14px;
+  padding: 5px 14px var(--fade);
   overflow-y: auto;
+  scroll-padding: 5px 0 var(--fade);
+  /* The bottom edge fades out, so it's clear that the list goes on */
+  --fade: 32px;
+  -webkit-mask-image: linear-gradient(to top, transparent, #000 var(--fade));
+  mask-image: linear-gradient(to top, transparent, #000 var(--fade));
   overscroll-behavior: contain;
   scrollbar-width: none;
 }

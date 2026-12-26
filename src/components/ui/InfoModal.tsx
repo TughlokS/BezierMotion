@@ -472,7 +472,7 @@ const PresetsView: React.FC = () => {
               : <>{Click} any preset in the left panel to load its curve. Each one is drawn as its own curve; point at it to see its four values.</>}
           </InfoItem>
           <InfoItem label="Built-in">
-            Twelve classics are always available, from <Code>Linear</Code> and <Code>Ease-In-Out</Code> to playful ones like <Code>Overshoot</Code>, <Code>Glitch</Code> and <Code>Bounce</Code>. They can't be deleted.
+            Twenty-four are always available, from <Code>Linear</Code> and <Code>Ease-In-Out</Code> to playful ones like <Code>Back-Out</Code>, <Code>Rewind</Code> and <Code>Bounce</Code>. They can't be deleted.
           </InfoItem>
           <InfoItem label="Selection">
             The highlight follows the active preset. As soon as you move a handle or edit a value, the curve no longer matches, so the highlight clears.
@@ -535,7 +535,7 @@ const AnimationView: React.FC = () => {
             </InfoItem>
           )}
           <InfoItem label="Position">
-            A dot runs from the start mark to the end mark. Overshooting curves carry it past them.
+            A bar runs from the start mark to the end mark. Overshooting curves carry it past them.
           </InfoItem>
           <InfoItem label="Scale">
             A circle shrinks and grows. Overshooting curves push it past its normal size.

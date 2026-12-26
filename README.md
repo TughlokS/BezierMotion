@@ -10,7 +10,7 @@ A visual cubic-bezier curve editor for crafting custom CSS easing functions. Dra
 - **Animation previews** – position, scale and opacity previews that animate with your curve
 - **Made for every screen** – floating panels around an open canvas on desktop, a thumb-friendly dock on phones and tablets
 - **Draggable panels** – reposition the desktop panels freely, or hide them for a clear canvas
-- **Preset library** – common easing functions (ease-in, ease-out, spring, etc.)
+- **Preset library** – 24 built-in curves (ease, cubic, expo, circ, back, bounce and more), plus your own
 - **Copy to clipboard** – one-click copy of the `cubic-bezier()` value
 - **Dark / Light theme** – ripple-expand transition from the toggle button
 - **Snap to grid** – optional 0.1-unit snapping for precision

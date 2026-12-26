@@ -51,20 +51,53 @@ const DEFAULT_CURVE: CurveValues = [0.42, 0, 0.58, 1];
 const DEFAULT_DURATION = 0.5;
 
 // ── Default locked presets ───────────────────
+const builtIn = (title: string, x1: number, y1: number, x2: number, y2: number): Preset => ({
+  id: title.toLowerCase(),
+  title,
+  bezierValue: { cp1: { X: x1, Y: y1 }, cp2: { X: x2, Y: y2 } },
+  isFavorite: false,
+  isLocked: true,
+});
+
+// Names say what the motion does. Kept in pairs, because the wide panel has two
+// columns: "In" curves on the left, their "Out" on the right.
+// Cubic, Expo and Circ use the values from easings.net.
 const DEFAULT_PRESETS: Preset[] = [
-  { id: 'linear',          title: 'Linear',         bezierValue: { cp1: { X: 0,   Y: 0    }, cp2: { X: 1,   Y: 1   } }, isFavorite: false, isLocked: true },
-  { id: 'ease',            title: 'Ease',            bezierValue: { cp1: { X: 0.25,Y: 0.1  }, cp2: { X: 0.25,Y: 1   } }, isFavorite: false, isLocked: true },
-  { id: 'ease-in',         title: 'Ease-In',         bezierValue: { cp1: { X: 0.42,Y: 0    }, cp2: { X: 1,   Y: 1   } }, isFavorite: false, isLocked: true },
-  { id: 'ease-out',        title: 'Ease-Out',        bezierValue: { cp1: { X: 0,   Y: 0    }, cp2: { X: 0.58,Y: 1   } }, isFavorite: false, isLocked: true },
-  { id: 'ease-in-out',     title: 'Ease-In-Out',     bezierValue: { cp1: { X: 0.42,Y: 0    }, cp2: { X: 0.58,Y: 1   } }, isFavorite: false, isLocked: true },
-  { id: 'elastic-in',      title: 'Elastic-In',      bezierValue: { cp1: { X: 0.5, Y: -0.5 }, cp2: { X: 1,   Y: 1   } }, isFavorite: false, isLocked: true },
-  { id: 'elastic-out',     title: 'Elastic-Out',     bezierValue: { cp1: { X: 0,   Y: 0    }, cp2: { X: 0.5, Y: 1.5 } }, isFavorite: false, isLocked: true },
-  { id: 'elastic-in-out',  title: 'Elastic-In-Out',  bezierValue: { cp1: { X: 0.5, Y: -0.5 }, cp2: { X: 0.5, Y: 1.5 } }, isFavorite: false, isLocked: true },
-  { id: 'anticipate',      title: 'Anticipate',      bezierValue: { cp1: { X: 1,   Y: 0    }, cp2: { X: 0,   Y: 1   } }, isFavorite: false, isLocked: true },
-  { id: 'overshoot',       title: 'Overshoot',       bezierValue: { cp1: { X: 0,   Y: 1    }, cp2: { X: 0,   Y: 1   } }, isFavorite: false, isLocked: true },
-  { id: 'glitch',          title: 'Glitch',          bezierValue: { cp1: { X: 1,   Y: 2    }, cp2: { X: 0,   Y: -1  } }, isFavorite: false, isLocked: true },
-  { id: 'bounce',          title: 'Bounce',          bezierValue: { cp1: { X: 0.5, Y: 2.2  }, cp2: { X: 0,   Y: 0   } }, isFavorite: false, isLocked: true },
+  builtIn('Linear',        0, 0, 1, 1),
+  builtIn('Ease',          0.25, 0.1, 0.25, 1),
+  builtIn('Ease-In',       0.42, 0, 1, 1),
+  builtIn('Ease-Out',      0, 0, 0.58, 1),
+  builtIn('Ease-In-Out',   0.42, 0, 0.58, 1),
+  builtIn('Slow-Middle',   0, 0.6, 1, 0.4),
+  builtIn('Cubic-In',      0.32, 0, 0.67, 0),
+  builtIn('Cubic-Out',     0.33, 1, 0.68, 1),
+  builtIn('Cubic-In-Out',  0.65, 0, 0.35, 1),
+  builtIn('Material',      0.2, 0, 0, 1),
+  builtIn('Expo-In',       0.7, 0, 0.84, 0),
+  builtIn('Expo-Out',      0.16, 1, 0.3, 1),
+  builtIn('Expo-In-Out',   0.87, 0, 0.13, 1),
+  builtIn('Drawer',        0.32, 0.72, 0, 1),
+  builtIn('Circ-In',       0.55, 0, 1, 0.45),
+  builtIn('Circ-Out',      0, 0.55, 0.45, 1),
+  builtIn('Sharp-In',      1, 0, 1, 0),
+  builtIn('Sharp-Out',     0, 1, 0, 1),
+  builtIn('Sharp-In-Out',  1, 0, 0, 1),
+  builtIn('Rewind',        1, 2, 0, -1),
+  builtIn('Back-In',       0.5, -0.5, 1, 1),
+  builtIn('Back-Out',      0, 0, 0.5, 1.5),
+  builtIn('Back-In-Out',   0.5, -0.5, 0.5, 1.5),
+  builtIn('Bounce',        0.5, 2.2, 0, 0),
 ];
+
+/** Built-in presets that were renamed: old id → new id, for saved sessions. */
+const RENAMED_PRESETS: Record<string, string> = {
+  'elastic-in': 'back-in',
+  'elastic-out': 'back-out',
+  'elastic-in-out': 'back-in-out',
+  anticipate: 'sharp-in-out',
+  overshoot: 'sharp-out',
+  glitch: 'rewind',
+};
 
 // ── Context shapes ───────────────────────────
 
@@ -180,7 +213,7 @@ function readSession(): Session {
   const duration =
     isFiniteNumber(raw.duration) && raw.duration >= 0.1 && raw.duration <= 10 ? raw.duration : DEFAULT_DURATION;
   const presetId =
-    typeof raw.presetId === 'string' ? raw.presetId : raw.presetId === null ? null : 'ease-in-out';
+    typeof raw.presetId === 'string' ? RENAMED_PRESETS[raw.presetId] ?? raw.presetId : raw.presetId === null ? null : 'ease-in-out';
   return { curve, duration, presetId };
 }
 
