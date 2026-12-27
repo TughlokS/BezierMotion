@@ -25,9 +25,6 @@ interface Props {
   children: React.ReactNode;
   /** Extra class name(s) forwarded to the wrapper div */
   className?: string;
-  /** When true, adds translateY(-50%) so the panel is vertically centered
-   *  at its CSS top value (used for the motion panel). */
-  centerY?: boolean;
 }
 
 interface Rect { top: number; left: number; width: number; height: number; }
@@ -46,7 +43,7 @@ interface DragSession {
   leftSnapZone: boolean;
 }
 
-const DraggablePanel: React.FC<Props> = ({ id, children, className = '', centerY = false }) => {
+const DraggablePanel: React.FC<Props> = ({ id, children, className = '' }) => {
   const [isDragging, setIsDragging] = useState(false);
   const [isSettling, setIsSettling] = useState(false);
   const [isNearSnap, setIsNearSnap] = useState(false);
@@ -63,12 +60,10 @@ const DraggablePanel: React.FC<Props> = ({ id, children, className = '', centerY
     const el = wrapperRef.current;
     if (!el) return;
     const { x, y } = offsetRef.current;
-    el.style.transform = centerY
-      ? `translateY(-50%) translate(${x}px, ${y}px)`
-      : `translate(${x}px, ${y}px)`;
-  }, [centerY]);
+    // Panels are vertically centered at their CSS top value
+    el.style.transform = `translateY(-50%) translate(${x}px, ${y}px)`;
+  }, []);
 
-  // Initial / centerY-change transform
   useLayoutEffect(applyTransform, [applyTransform]);
 
   // Snap-back: the settling class (with its transition) and the new transform

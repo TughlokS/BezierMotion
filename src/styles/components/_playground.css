@@ -398,14 +398,13 @@ body.is-dragging-handle * {
 
 /* ── Side panels ── */
 .side-panel {
+  top: 50%;
   width: var(--panel-w);
   transition: opacity 0.2s ease, translate 0.2s var(--ease-out), visibility 0.2s;
 }
 
-/* Hangs from the top: it is shorter for types with fewer presets, and what is
-   in it must not move when the type changes */
-.side-panel--left  { left: var(--edge); top: var(--band); }
-.side-panel--right { right: var(--edge); top: 50%; }
+.side-panel--left  { left: var(--edge); }
+.side-panel--right { right: var(--edge); }
 
 /* `translate` is separate from the transform the drag code writes */
 .side-panel.is-hidden {
@@ -474,6 +473,8 @@ body.is-dragging-handle * {
   --tile-h: clamp(42px, calc((100dvh - 2 * var(--band) - 320px) / 6), 60px);
   position: relative; /* tiles' offsets are measured against the list */
   display: grid;
+  flex: 1 1 auto;     /* fills the panel while its height changes */
+  align-content: start;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   min-height: 0;

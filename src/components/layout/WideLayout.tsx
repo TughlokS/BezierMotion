@@ -50,7 +50,7 @@ const WideLayout: React.FC = () => {
         <PresetsPanel />
       </DraggablePanel>
 
-      <DraggablePanel id="motion" className={`side-panel side-panel--right${hidden ? ' is-hidden' : ''}`} centerY>
+      <DraggablePanel id="motion" className={`side-panel side-panel--right${hidden ? ' is-hidden' : ''}`}>
         <MotionPanel />
       </DraggablePanel>
 
