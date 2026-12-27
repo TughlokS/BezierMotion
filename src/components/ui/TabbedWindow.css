@@ -1,0 +1,326 @@
+/* ═══════════════════════════════════════════════════════════════
+   TabbedWindow – the shell shared by Settings, How it works and the
+   Library: tabs on the side, every page in one continuous scroll.
+   ═══════════════════════════════════════════════════════════════ */
+
+.window-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-backdrop);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: fadeIn 0.2s ease both;
+}
+
+.window {
+  display: flex;
+  overflow: hidden;
+  width: 75vw;
+  height: 65vh;
+  min-width: 680px;
+  min-height: 480px;
+  max-width: 960px;
+  max-height: 640px;
+  border: 1px solid var(--color-border-main);
+  border-radius: 20px;
+  outline: none;
+  background-color: var(--color-bg-base);
+  box-shadow: var(--shadow-lg);
+  animation: dialogIn 0.28s var(--ease-out) both;
+}
+
+/* ── Tabs ─────────────────────────────────────────────────────── */
+.window__sidebar {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 20px;
+  width: 28%;
+  min-width: 180px;
+  max-width: 240px;
+  padding: 32px 16px;
+  border-right: 1px solid var(--color-border-light);
+}
+
+.window__heading {
+  margin: 0 0 12px 12px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-text-main);
+}
+
+.window__nav {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.window__nav-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 11px;
+  background-color: rgba(var(--color-brand-base-rgb), 0.12);
+  pointer-events: none;
+}
+
+.window__nav-pill.is-ready {
+  transition: transform 0.3s var(--ease-out), width 0.3s var(--ease-out);
+}
+
+.window__tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  color: var(--color-text-main);
+  transition: color 0.15s ease;
+}
+
+.window__tab svg {
+  flex-shrink: 0;
+}
+
+.window__tab.is-active {
+  color: var(--color-brand-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .window__tab:not(.is-active):hover {
+    background-color: var(--bg-overlay-subtle);
+  }
+}
+
+/* The tabs sit edge to edge: keep their focus ring inside */
+.window__tab:focus-visible {
+  outline-offset: -2px;
+}
+
+/* ── Pages ────────────────────────────────────────────────────── */
+.window__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 40px 40px 24px 48px;
+}
+
+/* All pages in one scroll area, so moving between them is plain scrolling */
+.window__scroll {
+  position: relative; /* pages are measured against it */
+  flex: 1;
+  min-height: 0;
+  /* Room for focus rings, which the scroll area would otherwise clip */
+  margin: -4px 0 0 -4px;
+  padding: 4px 8px 0 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.window__page:not(:last-child) {
+  padding-bottom: 48px;
+}
+
+/* Tall enough to reach the top when its tab is picked */
+.window__page:last-child {
+  min-height: 100%;
+}
+
+.window__title {
+  margin: 0 0 24px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-text-main);
+}
+
+.window__group {
+  display: flex;
+  flex-direction: column;
+  margin-top: 24px;
+}
+
+.window__title + .window__group {
+  margin-top: 0;
+}
+
+.window__group-title {
+  margin: 0 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--color-border-light);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.window__done {
+  align-self: flex-end;
+  flex-shrink: 0;
+  height: 40px;
+  margin-top: 16px;
+  padding: 0 22px;
+  border: 1px solid var(--color-border-dark);
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-main);
+  transition: background-color 0.15s ease, transform 0.16s var(--ease-out);
+}
+
+.window__done:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .window__done:hover {
+    background-color: var(--bg-overlay-subtle-hover);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Phones & short screens: full-screen sheet
+   (< 768 px wide, or < 560 px tall – landscape phones)
+
+     Title                     Done     Done sits where the thumb of the
+     [General] [Themes]                 hand holding the phone expects it,
+     ─────────────────────────────      and the content gets the full height.
+     rows…
+   ═══════════════════════════════════════════════════════════════ */
+@media (max-width: 767px), (max-height: 559px) {
+  .window-backdrop {
+    align-items: stretch;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .window {
+    --side: 20px;
+    position: relative; /* Done is placed against the sheet */
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    max-width: none;
+    max-height: none;
+    border: none;
+    border-radius: 0;
+    animation: windowSheetUp 0.38s var(--ease-sheet) both;
+  }
+
+  .window__sidebar {
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    padding: calc(var(--safe-top) + 10px) 0 10px;
+    overflow: hidden;
+    border-right: none;
+    border-bottom: 1px solid var(--color-border-light);
+  }
+
+  .window__heading {
+    margin: 0 calc(var(--safe-left) + var(--side));
+    font-size: 22px;
+    line-height: 44px;
+  }
+
+  /* Tabs scroll sideways instead of wrapping */
+  .window__nav {
+    flex-direction: row;
+    gap: 2px;
+    padding: 0 calc(var(--side) - 8px + var(--safe-right)) 0 calc(var(--side) - 8px + var(--safe-left));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    touch-action: pan-x;
+  }
+
+  .window__nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .window__tab {
+    flex-shrink: 0;
+    gap: 8px;
+    width: auto;
+    min-height: var(--tap-target);
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  .window__content {
+    min-height: 0;
+    padding: 0;
+  }
+
+  .window__scroll {
+    margin: 0;
+    padding: 20px calc(var(--safe-right) + var(--side)) calc(28px + var(--safe-bottom)) calc(var(--safe-left) + var(--side));
+    scrollbar-gutter: auto;
+  }
+
+  /* At the top, the selected tab already names the page */
+  .window__page:first-child .window__title {
+    display: none;
+  }
+
+  .window__done {
+    position: absolute;
+    top: calc(var(--safe-top) + 10px);
+    right: calc(var(--safe-right) + 12px);
+    height: var(--tap-target);
+    margin: 0;
+    padding: 0 12px;
+    border: none;
+    font-size: 16px;
+    font-weight: 650;
+    color: var(--color-brand-ink);
+  }
+}
+
+/* Landscape phones: title and tabs share one row */
+@media (max-height: 559px) and (min-aspect-ratio: 5/4) {
+  .window__sidebar {
+    flex-direction: row;
+    align-items: center;
+    padding: calc(var(--safe-top) + 6px) calc(var(--safe-right) + 76px) 6px 0;
+  }
+
+  .window__heading {
+    margin-right: 8px;
+  }
+
+  .window__nav {
+    min-width: 0;
+    padding: 0;
+  }
+
+  .window__done {
+    top: calc(var(--safe-top) + 6px);
+  }
+
+  .window__scroll {
+    padding-inline: max(var(--side), (100% - 640px) / 2);
+  }
+}
+
+@keyframes windowSheetUp {
+  from { opacity: 0; transform: translateY(24px); }
+}

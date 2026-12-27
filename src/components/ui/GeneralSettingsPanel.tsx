@@ -1,13 +1,22 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { usePlayground, useCurve } from '../../context/PlaygroundContext';
 import { PRECISION_OPTIONS, LOOP_PAUSE_OPTIONS, SNAP_STEP_OPTIONS } from '../../constants';
+import { clamp } from '../../utils';
 import { haptic } from '../../utils/haptics';
+import type { LoopMode } from '../../context/PlaygroundContext';
+import SegmentedControl from './SegmentedControl';
 import { SettingsRow } from './SettingsRow';
 import { formatBezier, formatCoords } from '../../utils/formatBezier';
 import type { CopyFormat } from '../../types/settings';
 
 const SNAP_STEPS = SNAP_STEP_OPTIONS;
-const clampPct = (v: number) => Math.max(0, Math.min(100, v));
+const LOOP_MODES: { value: LoopMode; label: string }[] = [
+  { value: 'pingpong', label: 'Back & Forth' },
+  { value: 'restart', label: 'Restart' },
+];
+const LOOP_PAUSES = LOOP_PAUSE_OPTIONS.map((s) => ({ value: s, label: `${s}s` }));
+const PRECISIONS = PRECISION_OPTIONS.map((p) => ({ value: p, label: String(p) }));
+const clampPct = (v: number) => clamp(v, 0, 100);
 
 // Two-step destructive button: first click arms it, second click confirms.
 // Disarms itself after a few seconds so a stray click never lingers.
@@ -108,7 +117,7 @@ export const GeneralSettingsPanel: React.FC = () => {
   // Auto-scroll scrollable body to fully reveal the dropdown when it opens
   useEffect(() => {
     if (isDropdownOpen && dropdownRef.current) {
-      const scrollable = dropdownRef.current.closest('.settings-scroll');
+      const scrollable = dropdownRef.current.closest('.window__scroll');
       if (scrollable) {
         const timer = setTimeout(() => {
           const popover = dropdownRef.current?.querySelector('.copy-format-dropdown__popover');
@@ -133,7 +142,7 @@ export const GeneralSettingsPanel: React.FC = () => {
   // Auto-scroll scrollable body to fully reveal the custom editor wrapper when active
   useEffect(() => {
     if (isEditingCustom && dropdownRef.current) {
-      const scrollable = dropdownRef.current.closest('.settings-scroll');
+      const scrollable = dropdownRef.current.closest('.window__scroll');
       if (scrollable) {
         const timer = setTimeout(() => {
           const wrapper = scrollable.querySelector('.preview-container-wrapper');
@@ -258,12 +267,9 @@ export const GeneralSettingsPanel: React.FC = () => {
     : formatBezier(curveValues, copyFormat, noSpaces, undefined, precision);
 
   return (
-    <div className="theme-settings-panel">
-      <h1 className="theme-settings-panel__title">General</h1>
-
-      <div className="theme-settings-panel__body">
-        <div className="theme-settings-panel__section">
-          <h2 className="theme-settings-panel__section-header">Grid</h2>
+    <>
+        <div className="window__group">
+          <h2 className="window__group-title">Grid</h2>
 
           <SettingsRow 
             title="Grid Snapping Steps" 
@@ -317,49 +323,20 @@ export const GeneralSettingsPanel: React.FC = () => {
           </SettingsRow>
         </div>
 
-        <div className="theme-settings-panel__section">
-          <h2 className="theme-settings-panel__section-header">Animation</h2>
+        <div className="window__group">
+          <h2 className="window__group-title">Animation</h2>
 
           <SettingsRow title="Loop Style" description="How the preview repeats after each pass.">
-            <div className="segmented-control" role="group" aria-label="Loop Style" style={{ width: '240px' }}>
-              <button
-                type="button"
-                className={`segmented-control__btn ${loopMode === 'pingpong' ? 'is-active' : ''}`}
-                aria-pressed={loopMode === 'pingpong'}
-                onClick={() => setLoopMode('pingpong')}
-              >
-                Back &amp; Forth
-              </button>
-              <button
-                type="button"
-                className={`segmented-control__btn ${loopMode === 'restart' ? 'is-active' : ''}`}
-                aria-pressed={loopMode === 'restart'}
-                onClick={() => setLoopMode('restart')}
-              >
-                Restart
-              </button>
-            </div>
+            <SegmentedControl label="Loop Style" options={LOOP_MODES} value={loopMode} onChange={setLoopMode} />
           </SettingsRow>
 
           <SettingsRow title="Loop Pause" description="How long the preview holds at each end.">
-            <div className="segmented-control" role="group" aria-label="Loop Pause" style={{ width: '240px' }}>
-              {LOOP_PAUSE_OPTIONS.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  className={`segmented-control__btn ${loopPause === s ? 'is-active' : ''}`}
-                  aria-pressed={loopPause === s}
-                  onClick={() => setLoopPause(s)}
-                >
-                  {s}s
-                </button>
-              ))}
-            </div>
+            <SegmentedControl label="Loop Pause" options={LOOP_PAUSES} value={loopPause} onChange={setLoopPause} />
           </SettingsRow>
         </div>
 
-        <div className="theme-settings-panel__section">
-          <h2 className="theme-settings-panel__section-header">Export</h2>
+        <div className="window__group">
+          <h2 className="window__group-title">Export</h2>
 
           <SettingsRow title="Copy Format" description="Select the structural schema for copied vectors.">
             <div className="copy-format-dropdown" ref={dropdownRef}>
@@ -411,19 +388,7 @@ export const GeneralSettingsPanel: React.FC = () => {
           </SettingsRow>
 
           <SettingsRow title="Decimal Places" description="Round copied values to this many decimals.">
-            <div className="segmented-control" role="group" aria-label="Decimal Places" style={{ width: '180px' }}>
-              {PRECISION_OPTIONS.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  className={`segmented-control__btn ${precision === p ? 'is-active' : ''}`}
-                  aria-pressed={precision === p}
-                  onClick={() => setPrecision(p)}
-                >
-                  {p}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl label="Decimal Places" options={PRECISIONS} value={precision} onChange={setPrecision} />
           </SettingsRow>
 
           <SettingsRow title="No spaces between values" description="Remove spaces between values">
@@ -506,8 +471,8 @@ export const GeneralSettingsPanel: React.FC = () => {
           </div>
         </div>
 
-        <div className="theme-settings-panel__section">
-          <h2 className="theme-settings-panel__section-header">Interface</h2>
+        <div className="window__group">
+          <h2 className="window__group-title">Interface</h2>
 
           <SettingsRow title="Click Effect" description="Show a small burst wherever you click.">
             <label className="theme-checkbox-container">
@@ -526,8 +491,8 @@ export const GeneralSettingsPanel: React.FC = () => {
           </SettingsRow>
         </div>
 
-        <div className="theme-settings-panel__section">
-          <h2 className="theme-settings-panel__section-header">Data</h2>
+        <div className="window__group">
+          <h2 className="window__group-title">Data</h2>
 
           <SettingsRow title="Custom Presets" description={`Delete every preset you've saved (${customPresetCount}). Built-in presets stay.`}>
             <ConfirmButton
@@ -546,8 +511,7 @@ export const GeneralSettingsPanel: React.FC = () => {
             />
           </SettingsRow>
         </div>
-      </div>
-    </div>
+    </>
   );
 };
 

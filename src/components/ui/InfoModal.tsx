@@ -1,16 +1,10 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { useFocusTrap } from '../../hooks/useFocusTrap';
+import React from 'react';
+import { usePlayground } from '../../context/PlaygroundContext';
 import { useMediaQuery } from '../../hooks';
-import { useScrollTabs } from '../../hooks/useScrollTabs';
-import TabSections from './TabSections';
 import { COMPACT_LAYOUT_QUERY } from '../../constants';
 import { CopyIcon, MagnetIcon, PanelsIcon, RecenterIcon, SlidersIcon, TrashIcon } from './icons';
-import './SettingsModal.css'; // Re-use settings modal styling for 100% design consistency
-
-interface InfoModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
+import TabbedWindow from './TabbedWindow';
+import type { WindowTab } from './TabbedWindow';
 
 type InfoCategoryId = 'welcome' | 'canvas' | 'presets' | 'animation' | 'export' | 'interface';
 
@@ -235,11 +229,11 @@ const infoTextStyle: React.CSSProperties = {
   color: 'var(--color-text-body)',
 };
 
-const InfoSection: React.FC<{ title: string; first?: boolean; children: React.ReactNode }> = ({ title, first, children }) => (
-  <div className="theme-settings-panel__section" style={first ? undefined : { marginTop: '24px' }}>
-    <h2 className="theme-settings-panel__section-header">{title}</h2>
+const InfoSection: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
+  <section className="window__group">
+    <h2 className="window__group-title">{title}</h2>
     <div style={infoCardStyle}>{children}</div>
-  </div>
+  </section>
 );
 
 const InfoList: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -347,17 +341,15 @@ const quickSteps = (compact: boolean): { icon: React.ReactNode; title: string; t
 const WelcomeView: React.FC = () => {
   const { compact } = useInfoMode();
   return (
-  <div className="theme-settings-panel">
-    <h1 className="theme-settings-panel__title">Welcome</h1>
-    <div className="theme-settings-panel__body">
+    <>
       <div style={infoCardStyle}>
         <p style={infoTextStyle}>
           Hey there! Welcome to Curved Motion, your interactive playground for designing smooth Bezier curves. Drag the handles, adjust the duration, and watch your animations come to life in real-time. Save your favorites as presets to reuse them anytime. Have fun playing with motion!
         </p>
       </div>
 
-      <div className="theme-settings-panel__section" style={{ marginTop: '24px' }}>
-        <h2 className="theme-settings-panel__section-header">Quick Start</h2>
+      <div className="window__group">
+        <h2 className="window__group-title">Quick Start</h2>
         <div style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
@@ -395,8 +387,8 @@ const WelcomeView: React.FC = () => {
         </div>
       </div>
 
-      <div className="theme-settings-panel__section" style={{ marginTop: '24px' }}>
-        <h2 className="theme-settings-panel__section-header">Good to Know</h2>
+      <div className="window__group">
+        <h2 className="window__group-title">Good to Know</h2>
         <div style={{ ...infoCardStyle, display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
           <span style={{ color: 'var(--color-brand-base)', flexShrink: 0, marginTop: '2px' }}><SparkleIcon /></span>
           <p style={infoTextStyle}>
@@ -404,18 +396,15 @@ const WelcomeView: React.FC = () => {
           </p>
         </div>
       </div>
-    </div>
-  </div>
+    </>
   );
 };
 
 const CanvasView: React.FC = () => {
   const { touch, compact, Click } = useInfoMode();
   return (
-  <div className="theme-settings-panel">
-    <h1 className="theme-settings-panel__title">Canvas</h1>
-    <div className="theme-settings-panel__body">
-      <InfoSection title="Navigation" first>
+    <>
+      <InfoSection title="Navigation">
         <InfoList>
           <InfoItem label="Panning">
             {touch
@@ -453,18 +442,15 @@ const CanvasView: React.FC = () => {
           </InfoItem>
         </InfoList>
       </InfoSection>
-    </div>
-  </div>
+    </>
   );
 };
 
 const PresetsView: React.FC = () => {
   const { touch, compact, Click } = useInfoMode();
   return (
-  <div className="theme-settings-panel">
-    <h1 className="theme-settings-panel__title">Presets</h1>
-    <div className="theme-settings-panel__body">
-      <InfoSection title="Using Presets" first>
+    <>
+      <InfoSection title="Using Presets">
         <InfoList>
           <InfoItem label="Apply">
             {compact
@@ -500,18 +486,15 @@ const PresetsView: React.FC = () => {
           </InfoItem>
         </InfoList>
       </InfoSection>
-    </div>
-  </div>
+    </>
   );
 };
 
 const AnimationView: React.FC = () => {
   const { touch, compact } = useInfoMode();
   return (
-  <div className="theme-settings-panel">
-    <h1 className="theme-settings-panel__title">Animation</h1>
-    <div className="theme-settings-panel__body">
-      <InfoSection title="Duration" first>
+    <>
+      <InfoSection title="Duration">
         <InfoList>
           <InfoItem label="Slider">
             Drag the Duration slider{compact ? ' in the Motion tab' : ''} to set how long one pass takes, from 0.1s up to 10s. Steps are finest below one second, where most interface motion lives.
@@ -548,18 +531,15 @@ const AnimationView: React.FC = () => {
           </InfoItem>
         </InfoList>
       </InfoSection>
-    </div>
-  </div>
+    </>
   );
 };
 
 const ExportView: React.FC = () => {
   const { touch, compact, Click } = useInfoMode();
   return (
-  <div className="theme-settings-panel">
-    <h1 className="theme-settings-panel__title">Export</h1>
-    <div className="theme-settings-panel__body">
-      <InfoSection title="Curve Values" first>
+    <>
+      <InfoSection title="Curve Values">
         <InfoList>
           <InfoItem label="Editing">
             The four fields {compact ? 'in the Values tab' : 'in the bottom bar'} are <Code>x1, y1, x2, y2</Code>, two for each handle. {touch
@@ -591,19 +571,16 @@ const ExportView: React.FC = () => {
           </InfoItem>
         </InfoList>
       </InfoSection>
-    </div>
-  </div>
+    </>
   );
 };
 
 const InterfaceView: React.FC = () => {
   const { touch, compact, Click } = useInfoMode();
   return (
-  <div className="theme-settings-panel">
-    <h1 className="theme-settings-panel__title">Interface</h1>
-    <div className="theme-settings-panel__body">
+    <>
       {compact ? (
-        <InfoSection title="The Dock" first>
+        <InfoSection title="The Dock">
           <InfoList>
             <InfoItem label="Tabs">
               {Click} Presets, Motion or Values at the bottom to switch what the dock shows.
@@ -620,7 +597,7 @@ const InterfaceView: React.FC = () => {
           </InfoList>
         </InfoSection>
       ) : (
-        <InfoSection title="Panels" first>
+        <InfoSection title="Panels">
           <InfoList>
             <InfoItem label="Moving">
               Grab the bar <DragHandleBadgeIcon /> at the top of any panel and drag it anywhere on screen.
@@ -675,8 +652,7 @@ const InterfaceView: React.FC = () => {
           </InfoList>
         </InfoSection>
       )}
-    </div>
-  </div>
+    </>
   );
 };
 
@@ -703,7 +679,7 @@ const InterfaceIcon: React.FC = () => (
   </svg>
 );
 
-const INFO_CATEGORIES: { id: InfoCategoryId; label: string; icon: React.ReactNode; component: React.FC }[] = [
+const INFO_CATEGORIES: WindowTab<InfoCategoryId>[] = [
   { id: 'welcome', label: 'Welcome', icon: <WelcomeIcon />, component: WelcomeView },
   { id: 'canvas', label: 'Canvas', icon: <CanvasIcon />, component: CanvasView },
   { id: 'presets', label: 'Presets', icon: <PresetsIcon />, component: PresetsView },
@@ -712,144 +688,11 @@ const INFO_CATEGORIES: { id: InfoCategoryId; label: string; icon: React.ReactNod
   { id: 'interface', label: 'Interface', icon: <InterfaceIcon />, component: InterfaceView },
 ];
 
-export const InfoModal: React.FC<InfoModalProps> = ({ isOpen, onClose }) => {
-  const modalRef = useFocusTrap(isOpen);
-  const navRef = useRef<HTMLDivElement>(null);
-  const itemRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
-  const [activeTab, setActiveTab] = useState<InfoCategoryId>('welcome');
-  const [pill, setPill] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
-  const [pillReady, setPillReady] = useState(false);
-  const { scrollerRef, pickTab } = useScrollTabs(activeTab, setActiveTab, isOpen);
-  const clickStartedOnBackdropRef = useRef(false);
-
-  // Escape key handler to close the modal
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleEscape);
-    return () => window.removeEventListener('keydown', handleEscape);
-  }, [isOpen, onClose]);
-
-  // Handle sliding tab indicator pill positioning
-  useEffect(() => {
-    if (!isOpen || !activeTab) return;
-
-    const updatePill = () => {
-      const navEl = navRef.current;
-      const itemEl = itemRefs.current.get(activeTab);
-      if (!navEl || !itemEl) return;
-
-      // Offsets, not client rects: the tabs scroll sideways on phones
-      setPill({ top: itemEl.offsetTop, left: itemEl.offsetLeft, width: itemEl.offsetWidth, height: itemEl.offsetHeight });
-    };
-
-    updatePill();
-    // Phones: keep the selected tab in the middle of the tab row
-    const nav = navRef.current;
-    const item = itemRefs.current.get(activeTab);
-    if (nav && item) {
-      nav.scrollTo({ left: item.offsetLeft - (nav.clientWidth - item.offsetWidth) / 2, behavior: 'smooth' });
-    }
-
-    const animId = requestAnimationFrame(() => setPillReady(true));
-    window.addEventListener('resize', updatePill);
-
-    return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener('resize', updatePill);
-    };
-  }, [activeTab, isOpen]);
-
-  // Reset tab indicator animation state on modal close
-  useEffect(() => {
-    if (!isOpen) {
-      setPillReady(false);
-      setPill(null);
-      setActiveTab('welcome');
-    }
-  }, [isOpen]);
-
-  const handleBackdropMouseDown = (e: React.MouseEvent) => {
-    if (e.target === e.currentTarget) {
-      clickStartedOnBackdropRef.current = true;
-    } else {
-      clickStartedOnBackdropRef.current = false;
-    }
-  };
-
-  const handleBackdropMouseUp = (e: React.MouseEvent) => {
-    if (e.target === e.currentTarget && clickStartedOnBackdropRef.current) {
-      onClose();
-    }
-    clickStartedOnBackdropRef.current = false;
-  };
-
-  if (!isOpen) return null;
-
-  return (
-    <div 
-      className="settings-backdrop" 
-      onMouseDown={handleBackdropMouseDown} 
-      onMouseUp={handleBackdropMouseUp}
-    >
-      <div
-        className="settings-modal"
-        ref={modalRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="info-heading"
-        tabIndex={-1}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <aside className="settings-sidebar">
-          <h2 id="info-heading" className="settings-sidebar__title">How it works</h2>
-          <nav className="settings-nav" ref={navRef} aria-label="Topics">
-            {pill && (
-              <div
-                className="settings-nav__pill"
-                style={{
-                  top: pill.top,
-                  left: pill.left,
-                  width: pill.width,
-                  height: pill.height,
-                  transition: pillReady ? 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)' : 'none',
-                }}
-              />
-            )}
-            {INFO_CATEGORIES.map((category) => {
-              const isActive = category.id === activeTab;
-              return (
-                <button
-                  key={category.id}
-                  ref={(el) => {
-                    if (el) itemRefs.current.set(category.id, el);
-                    else itemRefs.current.delete(category.id);
-                  }}
-                  className={`settings-nav-item ${isActive ? 'is-active' : ''}`}
-                  onClick={() => pickTab(category.id)}
-                  aria-current={isActive ? 'page' : undefined}
-                >
-                  {category.icon && <span className="settings-nav-icon">{category.icon}</span>}
-                  <span className="settings-nav-label">{category.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-        </aside>
-
-        <main className="settings-content">
-          <div className="settings-scroll" ref={scrollerRef}>
-            <TabSections tabs={INFO_CATEGORIES} />
-          </div>
-          <button className="settings-close-btn" onClick={onClose} aria-label="Close help">
-            Done
-          </button>
-        </main>
-      </div>
-    </div>
-  );
+/** How it works: a short guide to every part of the app. */
+const InfoModal: React.FC = () => {
+  const { isInfoModalOpen, setInfoModalOpen } = usePlayground();
+  if (!isInfoModalOpen) return null;
+  return <TabbedWindow title="How it works" tabs={INFO_CATEGORIES} onClose={() => setInfoModalOpen(false)} />;
 };
 
 export default InfoModal;

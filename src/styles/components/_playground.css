@@ -2,12 +2,6 @@
    Playground UI Styles
    ═══════════════════════════════════════════ */
 
-body {
-  background-color: var(--color-bg-base);
-  color: var(--color-text-body);
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
-
 /* ── Background Grid ── */
 .background-grid {
   position: fixed;
@@ -161,7 +155,7 @@ body.is-dragging-handle * {
 
 .playground input,
 .playground textarea,
-.playground .settings-content {
+.playground .window__content {
   -webkit-user-select: text;
   user-select: text;
 }

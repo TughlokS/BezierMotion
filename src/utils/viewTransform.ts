@@ -2,6 +2,7 @@ import {
   BEZIER_UNIT_PX, MIN_BEZIER_UNIT_PX,
   VIEW_MARGIN_X, VIEW_MARGIN_TOP, VIEW_MARGIN_BOTTOM, ZOOM_FIT_MIN,
 } from '../constants';
+import { clamp } from './index';
 
 // ─────────────────────────────────────────────
 //  viewTransform – single source of truth for the
@@ -50,8 +51,6 @@ export interface View {
   toSx: (bx: number) => number;
   toSy: (by: number) => number;
 }
-
-const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 /** Unit size (px) that fits the unit box plus label margins inside `frame`. */
 export function baseUnitFor(frame: Frame): number {

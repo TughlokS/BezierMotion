@@ -1,208 +1,4 @@
-/* Container Layout styles */
-.settings-backdrop {
-  position: fixed;
-  inset: 0;
-  background-color: var(--bg-backdrop);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  animation: backdropFadeIn 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-}
-
-.settings-modal {
-  display: flex;
-  width: 75vw;
-  height: 65vh;
-  min-width: 680px;
-  min-height: 480px;
-  max-width: 960px;
-  max-height: 640px;
-  background-color: var(--color-bg-base);
-  border: 1px solid var(--color-border-main);
-  border-radius: 14px;
-  box-shadow: var(--elevation-drag);
-  overflow: hidden;
-  outline: none;
-  animation: modalSlideUp 0.28s var(--ease-out) both;
-}
-
-/* Sidebar Styles & Translucency Mechanics */
-.settings-sidebar {
-  width: 28%;
-  min-width: 180px;
-  max-width: 240px;
-  flex-shrink: 0;
-  border-right: 1px solid var(--color-border-light);
-  padding: 32px 16px;
-  background-color: rgba(255, 255, 255, 0.6);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-[data-theme="dark"] .settings-sidebar {
-  background-color: rgba(28, 30, 36, 0.6);
-}
-
-.settings-sidebar__title {
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--color-text-main);
-  margin: 0 0 12px 12px;
-  letter-spacing: -0.02em;
-}
-
-.settings-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  position: relative;
-}
-
-.settings-nav__pill {
-  position: absolute;
-  background-color: var(--color-brand-light);
-  border-radius: 8px;
-  z-index: 0;
-  pointer-events: none;
-}
-
-[data-theme="dark"] .settings-nav__pill {
-  background-color: rgba(var(--color-brand-base-rgb), 0.15);
-}
-
-.settings-nav-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 10px 14px;
-  border: none;
-  background: transparent;
-  border-radius: 8px;
-  text-align: left;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--color-text-main);
-  cursor: pointer;
-  transition: color 0.15s ease;
-  position: relative;
-  z-index: 1;
-}
-
-.settings-nav-item:hover:not(.is-active) {
-  background-color: var(--bg-overlay-subtle);
-}
-
-.settings-nav-item.is-active {
-  color: var(--color-brand-ink);
-}
-
-.settings-nav-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: currentColor;
-}
-
-/* Custom Outlines for A11y Navigation */
-.settings-nav-item:focus-visible,
-.settings-close-btn:focus-visible,
-.segmented-control__btn:focus-visible,
-.accent-color-preview-btn:focus-visible {
-  outline: 2px solid var(--color-brand-base);
-  outline-offset: -1px;
-}
-
-/* Content Area Configuration */
-.settings-content {
-  flex-grow: 1;
-  padding: 40px 48px;
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  overflow: hidden;
-  background-color: var(--color-bg-base);
-  height: 100%;
-  box-sizing: border-box;
-}
-
-.settings-close-btn {
-  align-self: flex-end;
-  margin-top: 16px;
-  padding: 8px 22px;
-  border: 1px solid var(--color-border-dark);
-  background-color: var(--color-bg-base);
-  color: var(--color-text-main);
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 500;
-  transition: all 0.15s ease;
-  flex-shrink: 0;
-}
-
-@media (hover: hover) {
-  .settings-close-btn:hover {
-    background-color: var(--color-bg-subtle);
-    border-color: var(--color-text-main);
-  }
-}
-
-/* Themes settings panel elements */
-/* All tabs in one scroll area, so moving between them is plain scrolling */
-.settings-scroll {
-  position: relative; /* sections are measured against it */
-  flex: 1;
-  min-height: 0;
-  padding-right: 8px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable;
-}
-
-.settings-scroll__tab:not(:last-child) {
-  padding-bottom: 48px;
-}
-
-/* Tall enough to reach the top when its tab is picked */
-.settings-scroll__tab:last-child {
-  min-height: 100%;
-}
-
-.theme-settings-panel__title {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--color-text-main);
-  margin: 0 0 24px 0;
-  letter-spacing: -0.02em;
-  flex-shrink: 0;
-}
-
-.theme-settings-panel__section {
-  display: flex;
-  flex-direction: column;
-}
-
-.theme-settings-panel__section:not(:first-child) {
-  margin-top: 24px;
-}
-
-.theme-settings-panel__section-header {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--color-text-muted);
-  margin: 0 0 8px 0;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--color-border-light);
-}
+/* Controls used on the Settings pages. The window itself: TabbedWindow.css */
 
 /* Row primitive layout styles */
 .settings-row {
@@ -235,6 +31,10 @@
   font-size: 13px;
   color: var(--color-text-muted);
   line-height: 1.4;
+}
+
+.settings-row__control .segmented {
+  width: 260px;
 }
 
 /* Swatch Component Styling Rules */
@@ -309,7 +109,6 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   transition: transform 0.1s ease, filter 0.15s ease;
   padding: 0;
-  outline: none;
 }
 
 [data-theme="dark"] .accent-color-preview-btn {
@@ -349,62 +148,6 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Segmented Control Component */
-.segmented-control {
-  display: flex;
-  background-color: var(--color-border-light);
-  border: 1px solid var(--color-border-main);
-  border-radius: 100px;
-  padding: 6px;
-  gap: 4px;
-  width: 220px;
-  height: 44px;
-  box-sizing: border-box;
-}
-
-.segmented-control__btn {
-  flex: 1;
-  border: none;
-  background: transparent;
-  color: var(--color-text-body);
-  font-size: 13px;
-  font-weight: 500;
-  border-radius: 100px;
-  cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease;
-  outline: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.segmented-control__btn:hover:not(.is-active) {
-  color: var(--color-text-main);
-  background-color: var(--bg-overlay-subtle);
-}
-
-.segmented-control__btn.is-active {
-  background-color: var(--color-bg-base);
-  color: var(--color-brand-ink);
-  font-weight: 600;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
-}
-
-[data-theme="dark"] .segmented-control__btn.is-active {
-  background-color: var(--color-border-dark);
-}
-
-/* Animations */
-@keyframes backdropFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes modalSlideUp {
-  from { opacity: 0; transform: scale(0.97) translateY(10px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-
 /* Custom range slider styling */
 :root {
   --slider-inactive-track: var(--color-border-light);
@@ -423,14 +166,8 @@
   height: 44px;
   display: flex;
   align-items: center;
+  border-radius: 22px;
   cursor: pointer;
-  outline: none;
-}
-
-.slider-track-container:focus-visible {
-  outline: 2px solid var(--color-brand-base);
-  outline-offset: 4px;
-  border-radius: 4px;
 }
 
 .slider-track {
@@ -492,127 +229,8 @@
   font-size: 13px;
 }
 
-/* ==========================================================================
-   Phones & short screens: full-screen sheet
-   (< 768 px wide, or < 560 px tall – landscape phones)
-
-     Title                     Done     Done sits where the thumb of the
-     [General] [Themes]                 hand holding the phone expects it,
-     ─────────────────────────────      and the content gets the full height.
-     rows…
-   ========================================================================== */
+/* ── Phones & short screens: controls span the row ── */
 @media (max-width: 767px), (max-height: 559px) {
-  .settings-backdrop {
-    align-items: stretch;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-
-  .settings-modal {
-    --side: 20px;
-    position: relative; /* Done is placed against the sheet */
-    flex-direction: column;
-    width: 100%;
-    height: 100%;
-    min-width: 0;
-    min-height: 0;
-    max-width: none;
-    max-height: none;
-    border-radius: 0;
-    border: none;
-    animation: settingsSheetUp 0.38s var(--ease-sheet) both;
-  }
-
-  .settings-sidebar,
-  [data-theme="dark"] .settings-sidebar {
-    width: 100%;
-    max-width: none;
-    min-width: 0;
-    gap: 6px;
-    padding: calc(var(--safe-top) + 10px) 0 10px;
-    overflow: hidden;
-    border-right: none;
-    border-bottom: 1px solid var(--color-border-light);
-    /* Opaque: no 20 px backdrop blur to composite on low-end phones */
-    background-color: var(--color-bg-base);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-
-  .settings-sidebar__title {
-    margin: 0 calc(var(--safe-left) + var(--side));
-    font-size: 22px;
-    line-height: 44px;
-  }
-
-  /* Category tabs scroll sideways instead of wrapping */
-  .settings-nav {
-    flex-direction: row;
-    gap: 2px;
-    padding: 0 calc(var(--side) - 8px + var(--safe-right)) 0 calc(var(--side) - 8px + var(--safe-left));
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    touch-action: pan-x;
-  }
-
-  .settings-nav::-webkit-scrollbar {
-    display: none;
-  }
-
-  .settings-nav__pill {
-    border-radius: 12px;
-  }
-
-  .settings-nav-item {
-    flex-shrink: 0;
-    gap: 8px;
-    width: auto;
-    min-height: var(--tap-target);
-    padding: 0 14px;
-    border-radius: 12px;
-    font-size: 15px;
-    white-space: nowrap;
-  }
-
-  .settings-content {
-    position: static;
-    height: auto;
-    min-height: 0;
-    padding: 0;
-  }
-
-  /* At the top, the selected tab already names the page */
-  .settings-scroll__tab:first-child .theme-settings-panel__title {
-    display: none;
-  }
-
-  .settings-scroll {
-    padding: 20px calc(var(--safe-right) + var(--side)) calc(28px + var(--safe-bottom)) calc(var(--safe-left) + var(--side));
-    scrollbar-gutter: auto;
-    overscroll-behavior: contain;
-  }
-
-  .settings-close-btn,
-  .settings-close-btn:hover {
-    position: absolute;
-    top: calc(var(--safe-top) + 10px);
-    right: calc(var(--safe-right) + 12px);
-    min-height: var(--tap-target);
-    margin: 0;
-    padding: 0 12px;
-    border: none;
-    border-radius: 12px;
-    background: transparent;
-    color: var(--color-brand-ink);
-    font-size: 16px;
-    font-weight: 650;
-  }
-
-  .settings-close-btn:active {
-    background: var(--bg-overlay-subtle-hover);
-  }
-
   .settings-row {
     flex-direction: column;
     align-items: stretch;
@@ -656,7 +274,7 @@
   }
 
   /* Controls span the row (inline widths are desktop sizes) */
-  .settings-row__control .segmented-control,
+  .settings-row__control .segmented,
   .settings-row__control .copy-format-dropdown,
   .settings-row__control .copy-format-dropdown__popover,
   .settings-row__control .slider-wrapper,
@@ -667,12 +285,6 @@
     max-width: none;
   }
 
-  .segmented-control {
-    height: 48px;
-    padding: 4px;
-  }
-
-  .segmented-control__btn,
   .copy-format-dropdown__btn {
     font-size: 15px;
   }
@@ -722,45 +334,12 @@
   }
 }
 
-/* Landscape phones: title and tabs share one row */
-@media (max-height: 559px) and (min-aspect-ratio: 5/4) {
-  .settings-sidebar,
-  [data-theme="dark"] .settings-sidebar {
-    flex-direction: row;
-    align-items: center;
-    padding: calc(var(--safe-top) + 6px) calc(var(--safe-right) + 76px) 6px 0;
-  }
-
-  .settings-sidebar__title {
-    margin-right: 8px;
-  }
-
-  .settings-nav {
-    min-width: 0;
-    padding: 0;
-  }
-
-  .settings-close-btn,
-  .settings-close-btn:hover {
-    top: calc(var(--safe-top) + 6px);
-  }
-
-  .settings-scroll {
-    padding-inline: max(var(--side), (100% - 640px) / 2);
-  }
-}
-
 /* Fingers: text fields at ≥ 16 px so iOS never zooms the page on focus */
 @media (pointer: coarse) {
-  .settings-modal input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-  .settings-modal textarea {
+  .window input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  .window textarea {
     font-size: 16px !important;
   }
-}
-
-@keyframes settingsSheetUp {
-  from { transform: translateY(24px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
 }
 
 /* ══════════════════════════════════════════
@@ -793,16 +372,11 @@
   font-size: 13px;
   text-align: left;
   cursor: pointer;
-  outline: none;
   transition: transform 0.1s ease;
 }
 
 .copy-format-dropdown__btn:active {
   transform: scale(0.98);
-}
-
-.copy-format-dropdown__btn:focus-visible {
-  outline: 2px solid var(--color-brand-base);
 }
 
 .chevron-icon {
@@ -1104,14 +678,15 @@
    Outlined like the Done button; fills with the accent once armed. */
 .settings-danger-btn {
   min-width: 132px;
-  padding: 8px 18px;
+  height: 40px;
+  padding: 0 18px;
   border: 1px solid var(--color-border-dark);
   background-color: var(--color-bg-base);
   color: var(--color-text-main);
-  border-radius: 8px;
+  border-radius: 11px;
   cursor: pointer;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
   transition: all 0.15s ease;
 }
@@ -1131,9 +706,4 @@
 .settings-danger-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-}
-
-.settings-danger-btn:focus-visible {
-  outline: 2px solid var(--color-brand-base);
-  outline-offset: 2px;
 }

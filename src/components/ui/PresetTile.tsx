@@ -27,7 +27,7 @@ const PresetTile: React.FC<Props> = React.memo(({ preset, active, onSelect, onDe
       aria-label={`${preset.title}, ${presetValueString(preset)}`}
       title={`${preset.title}: ${presetValueString(preset)}`}
     >
-      <span className="preset-tile__canvas">
+      <span className="preset-tile__canvas mini-canvas">
         <PresetCanvas cp1={preset.bezierValue.cp1} cp2={preset.bezierValue.cp2} />
       </span>
       <span className="preset-tile__name">{preset.title}</span>

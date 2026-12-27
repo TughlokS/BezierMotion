@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { clamp } from '../../utils';
 import './DraggablePanel.css';
 
 // ─────────────────────────────────────────────────────────
@@ -44,8 +45,6 @@ interface DragSession {
    *  glow from firing the instant the panel is picked up. */
   leftSnapZone: boolean;
 }
-
-const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
 
 const DraggablePanel: React.FC<Props> = ({ id, children, className = '', centerY = false }) => {
   const [isDragging, setIsDragging] = useState(false);

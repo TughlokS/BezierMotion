@@ -9,7 +9,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: modalFadeIn 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: fadeIn 0.2s ease both;
 }
 
 .save-modal {
@@ -23,7 +23,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  animation: modalSlideUp 0.28s var(--ease-out) both;
+  animation: dialogIn 0.28s var(--ease-out) both;
 }
 
 .save-modal__heading {
@@ -40,7 +40,7 @@
   flex-direction: row;
   align-items: center;
   gap: 16px;
-  padding: 16px 20px;
+  padding: 14px;
   background: var(--bg-overlay-subtle);
   color: var(--color-text-main);
   border-radius: 16px;
@@ -52,21 +52,13 @@
   border-color: var(--color-border-main);
 }
 
-.save-modal__icon-wrap {
-  width: 56px;
-  height: 56px;
+.save-modal__canvas {
   flex-shrink: 0;
-  border-radius: 14px;
-  padding: 10px;
-  background: var(--color-brand-wash);
-  color: var(--color-brand-base);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.save-modal__icon-wrap .curve-thumb__path {
-  stroke: var(--color-brand-base);
+  overflow: hidden;
+  width: 104px;
+  height: 68px;
+  border-radius: 13px;
+  box-shadow: 0 0 0 1px var(--color-border-main);
 }
 
 .save-modal__details {
@@ -136,7 +128,7 @@
   border-color: var(--color-border-main);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .save-modal__btn--cancel:hover {
     background: var(--bg-overlay-subtle-hover);
     color: var(--color-text-main);
@@ -152,7 +144,7 @@
   color: var(--color-text-inverse);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .save-modal__btn--save:hover {
     filter: brightness(1.07);
   }
@@ -205,17 +197,6 @@
     opacity: 0.55;
   }
 
-  .save-modal__preview {
-    gap: 14px;
-    padding: 14px 16px;
-  }
-
-  .save-modal__icon-wrap {
-    width: 48px;
-    height: 48px;
-    padding: 8px;
-  }
-
   .save-modal__actions {
     margin-top: 0;
   }
@@ -230,15 +211,4 @@
 @keyframes saveSheetUp {
   from { transform: translateY(100%); }
   to { transform: translateY(0); }
-}
-
-/* Animations */
-@keyframes modalFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes modalSlideUp {
-  from { opacity: 0; transform: translateY(16px) scale(0.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
 }

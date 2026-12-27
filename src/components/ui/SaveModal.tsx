@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { usePlayground, useCurve } from '../../context/PlaygroundContext';
-import CurveThumb from './CurveThumb';
+import PresetCanvas from './PresetCanvas';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import './SaveModal.css';
 
@@ -96,8 +96,8 @@ const SaveModal: React.FC = () => {
 
         {/* Large Preset Preview */}
         <div className="save-modal__preview">
-          <div className="save-modal__icon-wrap">
-            <CurveThumb cp1={cp1} cp2={cp2} />
+          <div className="save-modal__canvas mini-canvas">
+            <PresetCanvas cp1={cp1} cp2={cp2} />
           </div>
           <div className="save-modal__details">
             <input

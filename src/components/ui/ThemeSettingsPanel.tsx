@@ -1,7 +1,15 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { usePlayground } from '../../context/PlaygroundContext';
 import { THEME_PALETTES } from '../../hooks/useThemeColor';
+import type { ThemeMode } from '../../context/PlaygroundContext';
+import SegmentedControl from './SegmentedControl';
 import { SettingsRow } from './SettingsRow';
+
+const THEME_MODES: { value: ThemeMode; label: string }[] = [
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+  { value: 'auto', label: 'System' },
+];
 
 export const ThemeSettingsPanel: React.FC = () => {
   const { activeColor, setActiveColor, themeMode, setThemeMode } = usePlayground();
@@ -23,16 +31,12 @@ export const ThemeSettingsPanel: React.FC = () => {
   const activePalette = THEME_PALETTES[activeColor] || THEME_PALETTES.coral;
 
   return (
-    <div className="theme-settings-panel">
-      <h1 className="theme-settings-panel__title">Themes</h1>
-
-      <div className="theme-settings-panel__body">
-        <div className="theme-settings-panel__section">
-          <h2 className="theme-settings-panel__section-header">Appearance</h2>
+        <div className="window__group">
+          <h2 className="window__group-title">Appearance</h2>
 
           <SettingsRow 
             title="Accent Color" 
-            description="Choose the primary color for your application interface components."
+            description="The color used for the curve, buttons and highlights."
           >
             <div className="accent-color-container" ref={pickerRef}>
               <div className="accent-color-preview-wrap">
@@ -78,34 +82,9 @@ export const ThemeSettingsPanel: React.FC = () => {
             title="Interface Style" 
             description="Choose light or dark, or follow your system setting."
           >
-            <div className="segmented-control" role="group" aria-label="Interface Style" style={{ width: '260px' }}>
-              <button
-                type="button"
-                className={`segmented-control__btn ${themeMode === 'light' ? 'is-active' : ''}`}
-                onClick={(e) => setThemeMode('light', e.currentTarget)}
-              >
-                Light
-              </button>
-              <button
-                type="button"
-                className={`segmented-control__btn ${themeMode === 'dark' ? 'is-active' : ''}`}
-                onClick={(e) => setThemeMode('dark', e.currentTarget)}
-              >
-                Dark
-              </button>
-              <button
-                type="button"
-                className={`segmented-control__btn ${themeMode === 'auto' ? 'is-active' : ''}`}
-                onClick={(e) => setThemeMode('auto', e.currentTarget)}
-                title="Follow your system's light or dark setting"
-              >
-                System
-              </button>
-            </div>
+            <SegmentedControl label="Interface Style" options={THEME_MODES} value={themeMode} onChange={setThemeMode} />
           </SettingsRow>
         </div>
-      </div>
-    </div>
   );
 };
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { PlaygroundProvider, usePlayground } from '../context/PlaygroundContext';
 import BackgroundGrid from '../components/ui/BackgroundGrid';
 import BezierCurve from '../components/ui/BezierCurve';
@@ -10,7 +10,6 @@ import WideLayout from '../components/layout/WideLayout';
 import CompactLayout from '../components/layout/CompactLayout';
 import { useMediaQuery } from '../hooks';
 import { COMPACT_LAYOUT_QUERY } from '../constants';
-import type { SettingsCategoryId } from '../types/settings';
 
 // ─────────────────────────────────────────────
 //  PlaygroundPage – assembles the editor UI.
@@ -23,29 +22,15 @@ import type { SettingsCategoryId } from '../types/settings';
 //  panning or animating never re-renders the page shell.
 // ─────────────────────────────────────────────
 
-/** Modals and the click effect – the only page-level pieces that read app state. */
+/** Windows and the click effect. Each window renders nothing until it is opened. */
 const Overlays: React.FC = () => {
-  const { isSettingsModalOpen, setSettingsModalOpen, isInfoModalOpen, setInfoModalOpen, clickEffect } = usePlayground();
-  const [activeTab, setActiveTab] = useState<SettingsCategoryId>('general');
-
+  const { clickEffect } = usePlayground();
   return (
     <>
-      {/* Click burst effect – can be turned off in Settings → General */}
       {clickEffect && <ClickRayEffect />}
-
       <SaveModal />
-
-      <SettingsModal
-        isOpen={isSettingsModalOpen}
-        onClose={() => setSettingsModalOpen(false)}
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-      />
-
-      <InfoModal
-        isOpen={isInfoModalOpen}
-        onClose={() => setInfoModalOpen(false)}
-      />
+      <SettingsModal />
+      <InfoModal />
     </>
   );
 };

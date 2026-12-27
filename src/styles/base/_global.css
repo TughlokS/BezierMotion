@@ -3,21 +3,31 @@
    ───────────────────────────────────────────── */
 
 body {
-  background-color: var(--color-bg);
-  color: var(--color-text);
+  background-color: var(--color-bg-base);
+  color: var(--color-text-body);
   font-family: var(--font-sans);
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* Custom scrollbar */
 ::-webkit-scrollbar          { width: 8px; }
-::-webkit-scrollbar-track    { background: var(--color-surface); }
-::-webkit-scrollbar-thumb    { background: var(--color-border); border-radius: var(--radius-full); }
+::-webkit-scrollbar-track    { background: transparent; }
+::-webkit-scrollbar-thumb    { background: var(--color-border-dark); border-radius: 100px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--color-text-muted); }
 
-/* Focus ring */
+/* Focus ring – the same on every control */
 :focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 3px;
+  outline: 2px solid var(--color-brand-base);
+  outline-offset: 2px;
+}
+
+/* Shared entrances for dialogs and popovers */
+@keyframes fadeIn {
+  from { opacity: 0; }
+}
+
+@keyframes dialogIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
 }
 
 /* ── Reduced motion ──────────────────────────

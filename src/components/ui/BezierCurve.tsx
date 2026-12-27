@@ -8,6 +8,7 @@ import { stepSpring, SOFT_SPRING, SNAP_SPRING } from '../../utils/spring';
 import type { SpringConfig } from '../../utils/spring';
 import { useAnimTarget } from '../../hooks/useAnimTarget';
 import { haptic } from '../../utils/haptics';
+import { clamp } from '../../utils';
 
 // ─────────────────────────────────────────────
 //  BezierCurve – interactive SVG overlay.
@@ -25,8 +26,6 @@ import { haptic } from '../../utils/haptics';
 //  writes instantly. Pointer updates are coalesced to one state update
 //  per animation frame.
 // ─────────────────────────────────────────────
-
-const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 // Style tokens
 const CLR_CURVE       = 'var(--color-brand-base)';
