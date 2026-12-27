@@ -115,7 +115,6 @@
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  padding: 40px 40px 24px 48px;
 }
 
 /* All pages in one scroll area, so moving between them is plain scrolling */
@@ -123,29 +122,124 @@
   position: relative; /* pages are measured against it */
   flex: 1;
   min-height: 0;
-  /* Room for focus rings, which the scroll area would otherwise clip */
-  margin: -4px 0 0 -4px;
-  padding: 4px 8px 0 4px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
 }
 
-.window__page:not(:last-child) {
-  padding-bottom: 48px;
+/* Every page fills the window, so only one is ever in front of you. The ones
+   you are not on step back, which shows the change while scrolling past. */
+.window__page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 36px 40px 28px 48px;
 }
 
-/* Tall enough to reach the top when its tab is picked */
-.window__page:last-child {
-  min-height: 100%;
+.window__page > * {
+  flex-shrink: 0;
+  opacity: 0.3;
+  transition: opacity 0.25s ease;
+}
+
+.window__page[data-current] > * {
+  opacity: 1;
+}
+
+/* A solid band between two pages */
+.window__page:not(:last-child) {
+  border-bottom: 10px solid var(--color-border-light);
+}
+
+/* Touch screens: the browser aims every flick at a page, and lets go of the
+   finger between two pages by gliding to the nearer one. Pages taller than
+   the screen scroll freely; the second point is their end.
+   Mice and trackpads: see useSectionSnap. */
+@media (pointer: coarse) {
+  .window__scroll {
+    scroll-snap-type: y mandatory;
+  }
+
+  .window__page {
+    position: relative;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .window__page::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    height: 1px;
+    width: 1px;
+    scroll-snap-align: end;
+  }
+
+  .window__page:last-child::after {
+    bottom: 0;
+  }
 }
 
 .window__title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   margin: 0 0 24px;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 28px;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
   color: var(--color-text-main);
+}
+
+.window__title-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background-color: var(--color-brand-wash);
+  color: var(--color-brand-ink);
+}
+
+.window__title-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* The end of a page, and what comes after it */
+.window__next {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: 6px;
+  height: 40px;
+  margin-top: auto;
+  padding: 0 14px;
+  border-radius: 100px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+  transition: opacity 0.25s ease, background-color 0.15s ease, transform 0.16s var(--ease-out);
+}
+
+/* Keeps its distance on pages that are full */
+.window__page > :nth-last-child(2) {
+  margin-bottom: 32px;
+}
+
+.window__next strong {
+  font-weight: 650;
+  color: var(--color-text-main);
+}
+
+.window__next:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .window__next:hover {
+    background-color: var(--bg-overlay-subtle);
+  }
 }
 
 .window__group {
@@ -173,7 +267,7 @@
   align-self: flex-end;
   flex-shrink: 0;
   height: 40px;
-  margin-top: 16px;
+  margin: 14px 40px 20px;
   padding: 0 22px;
   border: 1px solid var(--color-border-dark);
   border-radius: 11px;
@@ -268,18 +362,19 @@
 
   .window__content {
     min-height: 0;
-    padding: 0;
   }
 
-  .window__scroll {
-    margin: 0;
-    padding: 20px calc(var(--safe-right) + var(--side)) calc(28px + var(--safe-bottom)) calc(var(--safe-left) + var(--side));
-    scrollbar-gutter: auto;
+  .window__page {
+    padding: 22px calc(var(--safe-right) + var(--side)) calc(18px + var(--safe-bottom)) calc(var(--safe-left) + var(--side));
   }
 
-  /* At the top, the selected tab already names the page */
-  .window__page:first-child .window__title {
-    display: none;
+  .window__title {
+    margin-bottom: 20px;
+    font-size: 26px;
+  }
+
+  .window__next {
+    height: var(--tap-target);
   }
 
   .window__done {
@@ -317,7 +412,7 @@
     top: calc(var(--safe-top) + 6px);
   }
 
-  .window__scroll {
+  .window__page {
     padding-inline: max(var(--side), (100% - 640px) / 2);
   }
 }

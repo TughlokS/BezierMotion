@@ -1,12 +1,15 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useScrollTabs } from '../../hooks/useScrollTabs';
+import { useSectionSnap } from '../../hooks/useSectionSnap';
+import { ChevronDownIcon } from './icons';
 import './TabbedWindow.css';
 
 // ─────────────────────────────────────────────
 //  TabbedWindow – the shell shared by Settings, How it works and the Library.
 //  Every page sits in one scroll area, so moving between them is plain native
-//  scrolling; the selected tab follows it (see useScrollTabs).
+//  scrolling; the selected tab follows it (see useScrollTabs), and it never
+//  comes to rest between two pages (see useSectionSnap).
 // ─────────────────────────────────────────────
 
 export interface WindowTab<Id extends string = string> {
@@ -28,13 +31,25 @@ interface Props<Id extends string> {
 }
 
 /** Memoised: selecting a tab while scrolling never re-renders the pages. */
-const Pages = React.memo(function Pages({ tabs }: { tabs: readonly WindowTab[] }) {
-  return tabs.map(({ id, label, component: Content }) => (
-    <section key={id} className="window__page" data-tab={id} aria-label={label}>
-      <h1 className="window__title">{label}</h1>
-      <Content />
-    </section>
-  ));
+const Pages = React.memo(function Pages({ tabs, onPick }: { tabs: readonly WindowTab[]; onPick: (id: string) => void }) {
+  return tabs.map(({ id, label, icon, component: Content }, i) => {
+    const next = tabs[i + 1];
+    return (
+      <section key={id} className="window__page" data-tab={id} aria-label={label}>
+        <h1 className="window__title">
+          <span className="window__title-icon" aria-hidden="true">{icon}</span>
+          {label}
+        </h1>
+        <Content />
+        {next && (
+          <button type="button" className="window__next" onClick={() => onPick(next.id)}>
+            <span>Next: <strong>{next.label}</strong></span>
+            <ChevronDownIcon size={16} />
+          </button>
+        )}
+      </section>
+    );
+  });
 });
 
 interface Pill { x: number; y: number; w: number; h: number }
@@ -53,7 +68,9 @@ function TabbedWindow<Id extends string>({ title, tabs, initialTab, className = 
     setActiveTab(id);
     onTabChange?.(id);
   };
-  const { scrollerRef, pickTab } = useScrollTabs(activeTab, selectTab);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const pickTab = useScrollTabs(scrollerRef, activeTab, selectTab);
+  useSectionSnap(scrollerRef);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -113,7 +130,7 @@ function TabbedWindow<Id extends string>({ title, tabs, initialTab, className = 
 
         <main className="window__content">
           <div className="window__scroll" ref={scrollerRef}>
-            <Pages tabs={tabs} />
+            <Pages tabs={tabs} onPick={pickTab as (id: string) => void} />
           </div>
           <button type="button" className="window__done" onClick={onClose}>Done</button>
         </main>

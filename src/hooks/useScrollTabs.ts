@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import type { RefObject } from 'react';
 
 // ─────────────────────────────────────────────
 //  useScrollTabs – for TabbedWindow. All tabs live in
@@ -10,13 +11,13 @@ import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 // ─────────────────────────────────────────────
 
 // A section counts as current once it reaches this far up the scroll area
-const READING_LINE = 0.35;
+const READING_LINE = 0.5;
 
 export function useScrollTabs<Id extends string>(
+  scrollerRef: RefObject<HTMLDivElement | null>,
   activeTab: Id,
   onTabChange: (id: Id) => void,
 ) {
-  const scrollerRef = useRef<HTMLDivElement>(null);
   const latest = useRef({ activeTab, onTabChange });
   // While scrolling to a picked tab, the ones passed on the way stay unselected
   const picked = useRef(false);
@@ -26,17 +27,22 @@ export function useScrollTabs<Id extends string>(
   });
 
   const scrollToTab = useCallback((id: Id, behavior: ScrollBehavior) => {
-    const scroller = scrollerRef.current;
-    const section = scroller?.querySelector<HTMLElement>(`:scope > [data-tab="${id}"]`);
-    if (!scroller || !section) return;
-    const gap = parseFloat(getComputedStyle(scroller).paddingTop);
-    scroller.scrollTo({ top: section.offsetTop - gap, behavior });
-  }, []);
+    const section = scrollerRef.current?.querySelector<HTMLElement>(`:scope > [data-tab="${id}"]`);
+    if (section) scrollerRef.current?.scrollTo({ top: section.offsetTop, behavior });
+  }, [scrollerRef]);
 
   // Open at the tab that was selected last
   useLayoutEffect(() => {
     scrollToTab(latest.current.activeTab, 'instant');
   }, [scrollToTab]);
+
+  // Everything but the current section steps back (see .window__page). Set
+  // here and not by React, so that passing a section never renders the pages.
+  useLayoutEffect(() => {
+    for (const section of (scrollerRef.current?.children ?? []) as HTMLCollectionOf<HTMLElement>) {
+      section.toggleAttribute('data-current', section.dataset.tab === activeTab);
+    }
+  }, [scrollerRef, activeTab]);
 
   useEffect(() => {
     const scroller = scrollerRef.current;
@@ -65,9 +71,9 @@ export function useScrollTabs<Id extends string>(
       scroller.removeEventListener('scroll', onScroll);
       inputs.forEach((type) => scroller.removeEventListener(type, onUserInput));
     };
-  }, []);
+  }, [scrollerRef]);
 
-  const pickTab = useCallback(
+  return useCallback(
     (id: Id) => {
       picked.current = true;
       latest.current.onTabChange(id);
@@ -76,6 +82,4 @@ export function useScrollTabs<Id extends string>(
     },
     [scrollToTab],
   );
-
-  return { scrollerRef, pickTab };
 }
