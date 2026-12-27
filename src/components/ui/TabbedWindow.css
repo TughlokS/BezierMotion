@@ -133,27 +133,34 @@
   display: flex;
   flex-direction: column;
   min-height: 100%;
+}
+
+.window__page-body {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
   padding: 36px 40px 28px 48px;
 }
 
-.window__page > * {
+.window__page-body > * {
   flex-shrink: 0;
-  opacity: 0.3;
+  opacity: 0.4;
   transition: opacity 0.25s ease;
 }
 
-.window__page[data-current] > * {
+.window__page[data-current] > .window__page-body > * {
   opacity: 1;
 }
 
 /* A solid band between two pages */
-.window__page:not(:last-child) {
+.window__page:not(:last-child) > .window__page-body {
   border-bottom: 10px solid var(--color-border-light);
 }
 
 /* Touch screens: the browser aims every flick at a page, and lets go of the
    finger between two pages by gliding to the nearer one. Pages taller than
-   the screen scroll freely; the second point is their end.
+   the screen scroll freely; the second point is their end, where a hard
+   flick shows a bit of the next page (see useSectionPeek).
    Mice and trackpads: see useSectionSnap. */
 @media (pointer: coarse) {
   .window__scroll {
@@ -169,15 +176,12 @@
   .window__page::after {
     content: '';
     position: absolute;
-    bottom: -10px;
+    bottom: 0;
     height: 1px;
     width: 1px;
     scroll-snap-align: end;
   }
 
-  .window__page:last-child::after {
-    bottom: 0;
-  }
 }
 
 .window__title {
@@ -223,7 +227,7 @@
 }
 
 /* Keeps its distance on pages that are full */
-.window__page > :nth-last-child(2) {
+.window__page-body > :nth-last-child(2) {
   margin-bottom: 32px;
 }
 
@@ -364,7 +368,7 @@
     min-height: 0;
   }
 
-  .window__page {
+  .window__page-body {
     padding: 22px calc(var(--safe-right) + var(--side)) calc(18px + var(--safe-bottom)) calc(var(--safe-left) + var(--side));
   }
 
@@ -412,7 +416,7 @@
     top: calc(var(--safe-top) + 6px);
   }
 
-  .window__page {
+  .window__page-body {
     padding-inline: max(var(--side), (100% - 640px) / 2);
   }
 }

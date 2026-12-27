@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useScrollTabs } from '../../hooks/useScrollTabs';
+import { useSectionPeek } from '../../hooks/useSectionPeek';
 import { useSectionSnap } from '../../hooks/useSectionSnap';
 import { ChevronDownIcon } from './icons';
 import './TabbedWindow.css';
@@ -36,17 +37,19 @@ const Pages = React.memo(function Pages({ tabs, onPick }: { tabs: readonly Windo
     const next = tabs[i + 1];
     return (
       <section key={id} className="window__page" data-tab={id} aria-label={label}>
-        <h1 className="window__title">
-          <span className="window__title-icon" aria-hidden="true">{icon}</span>
-          {label}
-        </h1>
-        <Content />
-        {next && (
-          <button type="button" className="window__next" onClick={() => onPick(next.id)}>
-            <span>Next: <strong>{next.label}</strong></span>
-            <ChevronDownIcon size={16} />
-          </button>
-        )}
+        <div className="window__page-body">
+          <h1 className="window__title">
+            <span className="window__title-icon" aria-hidden="true">{icon}</span>
+            {label}
+          </h1>
+          <Content />
+          {next && (
+            <button type="button" className="window__next" onClick={() => onPick(next.id)}>
+              <span>Next: <strong>{next.label}</strong></span>
+              <ChevronDownIcon size={16} />
+            </button>
+          )}
+        </div>
       </section>
     );
   });
@@ -71,6 +74,7 @@ function TabbedWindow<Id extends string>({ title, tabs, initialTab, className = 
   const scrollerRef = useRef<HTMLDivElement>(null);
   const pickTab = useScrollTabs(scrollerRef, activeTab, selectTab);
   useSectionSnap(scrollerRef);
+  useSectionPeek(scrollerRef);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
