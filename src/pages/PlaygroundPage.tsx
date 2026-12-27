@@ -1,10 +1,12 @@
 import React from 'react';
 import { PlaygroundProvider, usePlayground } from '../context/PlaygroundContext';
 import BackgroundGrid from '../components/ui/BackgroundGrid';
-import BezierCurve from '../components/ui/BezierCurve';
+import EasingCanvas from '../components/ui/EasingCanvas';
 import SaveModal from '../components/ui/SaveModal';
 import SettingsModal from '../components/ui/SettingsModal';
 import InfoModal from '../components/ui/InfoModal';
+import LibraryModal from '../components/ui/LibraryModal';
+import UndoNotice from '../components/ui/UndoNotice';
 import ClickRayEffect from '../components/ClickRayEffect/ClickRayEffect';
 import WideLayout from '../components/layout/WideLayout';
 import CompactLayout from '../components/layout/CompactLayout';
@@ -22,7 +24,7 @@ import { COMPACT_LAYOUT_QUERY } from '../constants';
 //  panning or animating never re-renders the page shell.
 // ─────────────────────────────────────────────
 
-/** Windows and the click effect. Each window renders nothing until it is opened. */
+/** Windows, the undo notice and the click effect. Each window renders nothing until it is opened. */
 const Overlays: React.FC = () => {
   const { clickEffect } = usePlayground();
   return (
@@ -31,6 +33,8 @@ const Overlays: React.FC = () => {
       <SaveModal />
       <SettingsModal />
       <InfoModal />
+      <LibraryModal />
+      <UndoNotice />
     </>
   );
 };
@@ -43,8 +47,8 @@ const PlaygroundInner: React.FC = () => {
       {/* Full-page dot-grid background (canvas) */}
       <BackgroundGrid />
 
-      {/* Interactive bezier curve (above background, below panels) */}
-      <BezierCurve />
+      {/* The line and its handles (above background, below panels) */}
+      <EasingCanvas />
 
       {compact ? <CompactLayout /> : <WideLayout />}
 

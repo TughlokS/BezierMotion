@@ -1,40 +1,37 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { usePlayground, useCurve } from '../../context/PlaygroundContext';
+import { usePlayground, useEasing } from '../../context/PlaygroundContext';
+import { describeValues } from '../../easing';
 import PresetCanvas from './PresetCanvas';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import './SaveModal.css';
 
 // ─────────────────────────────────────────────
-//  SaveModal – name and save the current curve.
+//  SaveModal – name and save what is on the canvas.
 //  Desktop: centred dialog. Phones: a bottom sheet that rides on top of
 //  the on-screen keyboard (tracked through the VisualViewport API, so the
 //  field and buttons never end up hidden behind the keyboard on iOS).
 // ─────────────────────────────────────────────
 
-const SaveModal: React.FC = () => {
-  const { isSaveModalOpen, setSaveModalOpen, commitSavePreset } = usePlayground();
-  const { curveValues } = useCurve();
+const SaveDialog: React.FC = () => {
+  const { setOpenWindow, savePreset } = usePlayground();
+  const { easing, values } = useEasing();
   const [title, setTitle] = useState('New Preset');
   const inputRef = useRef<HTMLInputElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
-  const dialogRef = useFocusTrap(isSaveModalOpen);
+  const dialogRef = useFocusTrap(true);
   const pressStartedOnBackdrop = useRef(false);
 
   useEffect(() => {
-    if (!isSaveModalOpen) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset the draft each time the dialog opens
-    setTitle('New Preset');
     // Auto-focus and select all text when the dialog opens
     const id = window.setTimeout(() => {
       inputRef.current?.focus();
       inputRef.current?.select();
     }, 50);
     return () => window.clearTimeout(id);
-  }, [isSaveModalOpen]);
+  }, []);
 
   // Keep the backdrop sized to the *visible* viewport so the sheet sits above the keyboard.
   useEffect(() => {
-    if (!isSaveModalOpen) return;
     const vv = window.visualViewport;
     const el = backdropRef.current;
     if (!vv || !el) return;
@@ -49,30 +46,22 @@ const SaveModal: React.FC = () => {
       vv.removeEventListener('resize', sync);
       vv.removeEventListener('scroll', sync);
     };
-  }, [isSaveModalOpen]);
+  }, []);
 
-  if (!isSaveModalOpen) return null;
-
-  const handleSave = () => {
-    commitSavePreset(title);
+  const close = () => setOpenWindow(null);
+  const save = () => {
+    if (title.trim()) savePreset(title.trim());
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleSave();
+      save();
     } else if (e.key === 'Escape') {
       e.preventDefault();
-      setSaveModalOpen(false);
+      close();
     }
   };
-
-  // Curve data for the thumbnail
-  const cp1 = { X: curveValues[0], Y: curveValues[1] };
-  const cp2 = { X: curveValues[2], Y: curveValues[3] };
-
-  const fmt = (n: number) => parseFloat(n.toFixed(2)).toString();
-  const valStr = `${fmt(cp1.X)}, ${fmt(cp1.Y)}, ${fmt(cp2.X)}, ${fmt(cp2.Y)}`;
 
   return (
     <div
@@ -80,7 +69,7 @@ const SaveModal: React.FC = () => {
       className="save-modal-backdrop"
       onPointerDown={(e) => { pressStartedOnBackdrop.current = e.target === e.currentTarget; }}
       onClick={(e) => {
-        if (e.target === e.currentTarget && pressStartedOnBackdrop.current) setSaveModalOpen(false);
+        if (e.target === e.currentTarget && pressStartedOnBackdrop.current) close();
       }}
     >
       <div
@@ -97,7 +86,7 @@ const SaveModal: React.FC = () => {
         {/* Large Preset Preview */}
         <div className="save-modal__preview">
           <div className="save-modal__canvas mini-canvas">
-            <PresetCanvas cp1={cp1} cp2={cp2} />
+            <PresetCanvas type={easing.type} values={values} />
           </div>
           <div className="save-modal__details">
             <input
@@ -115,19 +104,19 @@ const SaveModal: React.FC = () => {
               autoComplete="off"
               autoCorrect="off"
             />
-            <span className="save-modal__values">{valStr}</span>
+            <span className="save-modal__values">{describeValues(easing.type, values)}</span>
           </div>
         </div>
 
         {/* Action Buttons */}
         <div className="save-modal__actions">
-          <button type="button" className="save-modal__btn save-modal__btn--cancel" onClick={() => setSaveModalOpen(false)}>
+          <button type="button" className="save-modal__btn save-modal__btn--cancel" onClick={close}>
             Cancel
           </button>
           <button
             type="button"
             className="save-modal__btn save-modal__btn--save"
-            onClick={handleSave}
+            onClick={save}
             disabled={!title.trim()}
           >
             Save
@@ -136,6 +125,12 @@ const SaveModal: React.FC = () => {
       </div>
     </div>
   );
+};
+
+/** Mounted while open, so it always starts fresh. */
+const SaveModal: React.FC = () => {
+  const { openWindow } = usePlayground();
+  return openWindow === 'save' ? <SaveDialog /> : null;
 };
 
 export default SaveModal;

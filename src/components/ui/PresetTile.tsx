@@ -1,50 +1,53 @@
 import React from 'react';
-import type { Preset } from '../../context/PlaygroundContext';
-import { presetValueString } from '../../utils/formatBezier';
+import { describeValues } from '../../easing';
+import type { Preset } from '../../easing/presets';
 import PresetCanvas from './PresetCanvas';
 import { TrashIcon } from './icons';
 
 // ─────────────────────────────────────────────
 //  PresetTile – a card with a miniature of the editor canvas and the preset's
 //  name as its caption. Hovering or selecting it shows the handles. Shared by
-//  the wide panel (grid) and the compact dock (strip).
+//  the wide panel (grid), the compact dock (strip) and the library.
 // ─────────────────────────────────────────────
 
 interface Props {
   preset: Preset;
   active: boolean;
-  onSelect: (id: string) => void;
-  onDelete: (id: string) => void;
+  onSelect: (preset: Preset) => void;
+  onDelete: (preset: Preset) => void;
 }
 
-const PresetTile: React.FC<Props> = React.memo(({ preset, active, onSelect, onDelete }) => (
-  <div className={`preset-tile${active ? ' is-active' : ''}`} data-preset-id={preset.id} role="listitem">
-    <button
-      type="button"
-      className="preset-tile__main"
-      onClick={() => onSelect(preset.id)}
-      aria-pressed={active}
-      aria-label={`${preset.title}, ${presetValueString(preset)}`}
-      title={`${preset.title}: ${presetValueString(preset)}`}
-    >
-      <span className="preset-tile__canvas mini-canvas">
-        <PresetCanvas cp1={preset.bezierValue.cp1} cp2={preset.bezierValue.cp2} />
-      </span>
-      <span className="preset-tile__name">{preset.title}</span>
-    </button>
-    {!preset.isLocked && (
+const PresetTile: React.FC<Props> = React.memo(({ preset, active, onSelect, onDelete }) => {
+  const values = describeValues(preset.type, preset.values);
+  return (
+    <div className={`preset-tile${active ? ' is-active' : ''}`} data-preset-id={preset.id} role="listitem">
       <button
         type="button"
-        className="preset-tile__delete"
-        onClick={() => onDelete(preset.id)}
-        aria-label={`Delete preset ${preset.title}`}
-        title="Delete preset"
+        className="preset-tile__main"
+        onClick={() => onSelect(preset)}
+        aria-pressed={active}
+        aria-label={`${preset.title}, ${values}`}
+        title={`${preset.title}: ${values}`}
       >
-        <TrashIcon size={14} />
+        <span className="preset-tile__canvas mini-canvas">
+          <PresetCanvas type={preset.type} values={preset.values} />
+        </span>
+        <span className="preset-tile__name">{preset.title}</span>
       </button>
-    )}
-  </div>
-));
+      {!preset.isLocked && (
+        <button
+          type="button"
+          className="preset-tile__delete"
+          onClick={() => onDelete(preset)}
+          aria-label={`Delete preset ${preset.title}`}
+          title="Delete preset"
+        >
+          <TrashIcon size={14} />
+        </button>
+      )}
+    </div>
+  );
+});
 PresetTile.displayName = 'PresetTile';
 
 export default PresetTile;

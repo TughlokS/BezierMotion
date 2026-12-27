@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { createBezierSolver } from '../utils/bezierSolver';
+import type { LoopMode } from '../context/useSettings';
 import type { EasingFn } from '../utils/bezierSolver';
 import { writeAnimFrame } from '../utils/animTargets';
 
@@ -7,7 +7,7 @@ import { writeAnimFrame } from '../utils/animTargets';
 //  useAnimationEngine — zero React re-renders, minimal DOM work.
 //
 //  One requestAnimationFrame loop drives every preview. Each frame it
-//  evaluates the easing once (with a solver cached per curve) and hands
+//  evaluates the easing once and hands
 //  the result to writeAnimFrame(), which updates only the registered
 //  preview elements – and only when a value actually changed, so the
 //  pauses between passes cost almost nothing.
@@ -19,45 +19,35 @@ import { writeAnimFrame } from '../utils/animTargets';
 type Phase = 0 | 1 | 2 | 3; // 0=forward, 1=pause at end, 2=backward, 3=pause at start
 
 export function useAnimationEngine(
-  curveValues: [number, number, number, number],
+  ease: EasingFn,
   duration: number,
-  loopMode: 'pingpong' | 'restart' = 'pingpong',
-  loopPause = 0.5,
+  loopMode: LoopMode,
+  loopPause: number,
 ): void {
-  const curveRef = useRef(curveValues);
+  const easeRef = useRef(ease);
   const loopModeRef = useRef(loopMode);
   const loopPauseRef = useRef(loopPause);
 
   // Mirror the latest props into refs after each commit; the loop reads them.
   useEffect(() => {
-    curveRef.current = curveValues;
+    easeRef.current = ease;
     loopModeRef.current = loopMode;
     loopPauseRef.current = loopPause;
-  }, [curveValues, loopMode, loopPause]);
+  }, [ease, loopMode, loopPause]);
 
   useEffect(() => {
     let raf = 0;
     let phaseStart = -1;
     let phase: Phase = 0;
 
-    // Solver cache – rebuilt only when the curve changes.
-    let solver: EasingFn = (x) => x;
-    let k1 = NaN, k2 = NaN, k3 = NaN, k4 = NaN;
-
     const tick = (now: number) => {
       if (phaseStart < 0) phaseStart = now;
       const elapsed = (now - phaseStart) / 1000;
 
-      const [x1, y1, x2, y2] = curveRef.current;
-      if (x1 !== k1 || y1 !== k2 || x2 !== k3 || y2 !== k4) {
-        k1 = x1; k2 = y1; k3 = x2; k4 = y2;
-        solver = createBezierSolver(x1, y1, x2, y2);
-      }
-
       switch (phase) {
         case 0: { // forward
           const p = Math.min(elapsed / duration, 1);
-          const eased = solver(p);
+          const eased = easeRef.current(p);
           writeAnimFrame(eased, p, eased);
           if (p >= 1) { phase = 1; phaseStart = now; }
           break;
@@ -73,7 +63,7 @@ export function useAnimationEngine(
         }
         case 2: { // backward
           const p = Math.min(elapsed / duration, 1);
-          const eased = solver(p);
+          const eased = easeRef.current(p);
           writeAnimFrame(1 - eased, p, eased);
           if (p >= 1) { phase = 3; phaseStart = now; }
           break;
@@ -90,5 +80,5 @@ export function useAnimationEngine(
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [duration]); // restart the cycle when the duration changes; curve is read via ref
+  }, [duration]); // restart the cycle when the duration changes; the easing is read via ref
 }

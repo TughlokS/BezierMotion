@@ -42,19 +42,15 @@
   background: rgba(var(--color-brand-base-rgb), 0.14);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .icon-btn:not(.is-on):hover {
-    background: var(--bg-overlay-subtle-hover);
-  }
+.icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
-.icon-btn--labelled {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  font-size: 14px;
-  font-weight: 600;
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:not(.is-on, :disabled):hover {
+    background: var(--bg-overlay-subtle-hover);
+  }
 }
 
 /* Reset view, while there is something to reset. The glow is a fixed shadow
@@ -131,6 +127,23 @@
   outline-offset: -2px;
 }
 
+/* Type of motion: floats over the canvas, so it is a surface of its own, and
+   the thumb is tinted like every switched-on button there */
+.type-switch {
+  background: var(--color-bg-base);
+  box-shadow: inset 0 0 0 1px var(--color-border-main), var(--shadow-sm);
+  transition: background-color 0.3s ease;
+}
+
+.segmented.type-switch::before {
+  background: rgba(var(--color-brand-base-rgb), 0.14);
+  box-shadow: none;
+}
+
+.type-switch .segmented__btn {
+  font-size: 14px;
+}
+
 /* ── Copy ─────────────────────────────────────────────────────── */
 .copy-btn {
   display: inline-grid;
@@ -176,15 +189,15 @@
   transform: none;
 }
 
-/* ── Curve title ──────────────────────────────────────────────── */
-.curve-title {
+/* ── Title ────────────────────────────────────────────────────── */
+.easing-title {
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
 }
 
-.curve-title__text {
+.easing-title__text {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -192,7 +205,7 @@
   border-radius: 8px;
 }
 
-.curve-title__name {
+.easing-title__name {
   overflow: hidden;
   font-size: 15px;
   font-weight: 650;
@@ -203,7 +216,7 @@
   white-space: nowrap;
 }
 
-.curve-title__values {
+.easing-title__values {
   overflow: hidden;
   font-size: 13px;
   line-height: 1.35;
@@ -213,7 +226,7 @@
   white-space: nowrap;
 }
 
-.curve-title__save {
+.easing-title__save {
   position: relative;
   flex-shrink: 0;
   height: 32px;
@@ -227,18 +240,18 @@
 }
 
 /* 32 px to look at, 44 px to hit */
-.curve-title__save::after {
+.easing-title__save::after {
   content: '';
   position: absolute;
   inset: -6px -4px;
 }
 
-.curve-title__save:active {
+.easing-title__save:active {
   transform: scale(0.96);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .curve-title__save:hover {
+  .easing-title__save:hover {
     background: rgba(var(--color-brand-base-rgb), 0.22);
   }
 }
@@ -247,10 +260,65 @@
 .value-field {
   display: flex;
   align-items: center;
+  min-width: 0;
   border-radius: 10px;
   background: var(--bg-overlay-subtle);
-  cursor: text;
   transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* As tall as the field, so all of it leads to the number */
+.value-field__label {
+  flex-shrink: 0;
+  padding-left: 12px;
+  line-height: 40px;
+  cursor: text;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+/* − and + */
+.value-field__step {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-text-main);
+  transition: background-color 0.15s ease, transform 0.16s var(--ease-out);
+}
+
+.value-field__step:last-child {
+  margin-right: 5px;
+}
+
+.value-field--stepper .value-field__input {
+  padding: 0;
+}
+
+/* Named fields: the number sits at the end, in line with the ones beside it */
+.value-field__label + .value-field__input {
+  padding-right: 12px;
+  text-align: right;
+}
+
+.value-field__step:active {
+  transform: scale(0.92);
+}
+
+.value-field__step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .value-field__step:not(:disabled):hover {
+    background: var(--bg-overlay-subtle-hover);
+  }
 }
 
 .value-field__input {
@@ -278,7 +346,7 @@
   background: rgba(var(--color-brand-base-rgb), 0.12);
 }
 
-.value-field:focus-within {
+.value-field:has(input:focus) {
   background: var(--color-bg-base);
   box-shadow: 0 0 0 2px var(--color-brand-base);
 }
@@ -435,6 +503,7 @@
 }
 
 .preset-tile.is-active .preset-tile__delete,
+.library-grid .preset-tile__delete,
 .preset-tile__delete:focus-visible {
   opacity: 1;
   pointer-events: auto;
@@ -457,6 +526,95 @@
   .preset-tile__delete:hover {
     color: var(--color-brand-ink);
   }
+}
+
+/* Opens the library: a tile like the others, but not a preset */
+.preset-tile__main--all {
+  background: transparent;
+}
+
+.preset-tile__main--all .preset-tile__canvas {
+  display: grid;
+  place-items: center;
+  background: var(--bg-overlay-subtle);
+  color: var(--color-text-muted);
+}
+
+/* ── Library ──────────────────────────────────────────────────── */
+/* Without icons, all four tabs fit next to each other on a phone */
+@media (max-width: 430px) {
+  .library .window__tab svg {
+    display: none;
+  }
+}
+
+.library-summary {
+  margin-bottom: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.library-grid {
+  --tile-h: 74px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 12px 10px;
+}
+
+/* ── Undo notice ──────────────────────────────────────────────── */
+.undo-notice {
+  position: fixed;
+  z-index: 1020; /* above the windows */
+  bottom: calc(var(--safe-bottom) + 20px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.undo-notice__card {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 48px;
+  max-width: calc(100vw - 32px);
+  padding: 0 6px 0 18px;
+  border: 1px solid var(--color-border-main);
+  border-radius: 14px;
+  background: var(--color-bg-base);
+  box-shadow: var(--shadow-lg);
+  font-size: 14px;
+  color: var(--color-text-main);
+  animation: noticeIn 0.3s var(--ease-out) both;
+}
+
+.undo-notice__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.undo-notice__btn {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-weight: 650;
+  color: var(--color-brand-ink);
+  transition: background-color 0.15s ease, transform 0.16s var(--ease-out);
+}
+
+.undo-notice__btn:active {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .undo-notice__btn:hover {
+    background: var(--color-brand-wash);
+  }
+}
+
+@keyframes noticeIn {
+  from { opacity: 0; transform: translateY(12px); }
 }
 
 /* ── Motion track ─────────────────────────────────────────────── */

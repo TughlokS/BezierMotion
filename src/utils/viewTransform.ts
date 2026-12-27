@@ -2,6 +2,7 @@ import {
   BEZIER_UNIT_PX, MIN_BEZIER_UNIT_PX,
   VIEW_MARGIN_X, VIEW_MARGIN_TOP, VIEW_MARGIN_BOTTOM, ZOOM_FIT_MIN,
 } from '../constants';
+import type { Point } from '../easing';
 import { clamp } from './index';
 
 // ─────────────────────────────────────────────
@@ -104,39 +105,37 @@ export interface PanZoom {
   zoom: number;
 }
 
-type Curve = readonly [number, number, number, number];
-
 const HOME: PanZoom = { panX: 0, panY: 0, zoom: 1 };
 const HANDLE_PAD = 24; // px kept between a handle and the edge of the stage
 
 export const sameView = (a: PanZoom, b: PanZoom) =>
   Math.abs(a.zoom - b.zoom) <= 0.005 && Math.abs(a.panX - b.panX) < 1 && Math.abs(a.panY - b.panY) < 1;
 
-/** Are both handles inside the stage, where they can be grabbed? */
-export function handlesInView(frame: Frame, view: PanZoom, [x1, y1, x2, y2]: Curve): boolean {
+/** Are all points inside the stage, where they can be grabbed? */
+export function pointsInView(frame: Frame, view: PanZoom, points: readonly Point[]): boolean {
   const v = computeView({ frame, ...view });
-  const inside = (bx: number, by: number) => {
-    const x = v.toSx(bx), y = v.toSy(by);
+  return points.every((p) => {
+    const x = v.toSx(p.x), y = v.toSy(p.y);
     return x >= frame.x + 12 && x <= frame.x + frame.w - 12 && y >= frame.y + 12 && y <= frame.y + frame.h - 12;
-  };
-  return inside(x1, y1) && inside(x2, y2);
+  });
 }
 
 /**
- * The default view for a curve: the unit box fitted to the stage – or, when a
- * handle reaches past it (Back, Bounce…), zoomed out just enough that both
- * handles can still be reached. On a phone they'd otherwise sit under the dock.
+ * The default view for an easing: the unit box fitted to the stage – or, when a
+ * handle reaches past it (Back, Rebound…), zoomed out just enough that every
+ * handle can still be reached. On a phone they'd otherwise sit under the dock.
  */
-export function fitView(frame: Frame, curve: Curve): PanZoom {
-  if (handlesInView(frame, HOME, curve)) return HOME;
-  const lo = Math.min(0, curve[1], curve[3]);
-  const hi = Math.max(1, curve[1], curve[3]);
+export function fitView(frame: Frame, handles: readonly Point[]): PanZoom {
+  if (pointsInView(frame, HOME, handles)) return HOME;
+  const ys = handles.map((p) => p.y);
+  const lo = Math.min(0, ...ys);
+  const hi = Math.max(1, ...ys);
   const { baseUnitPx, baseOriginY } = computeView({ frame, ...HOME });
   const top = frame.y + HANDLE_PAD;
   const bottom = frame.y + frame.h - (lo < 0 ? HANDLE_PAD : VIEW_MARGIN_BOTTOM);
   const zoom = clamp((bottom - top) / ((hi - lo) * baseUnitPx), ZOOM_FIT_MIN, 1);
   const unitPx = baseUnitPx * zoom;
-  // Centre the whole range, but never push the curve itself out of the stage
+  // Centre the whole range, but never push the box itself out of the stage
   const originY = clamp((top + bottom) / 2 + ((hi + lo) / 2) * unitPx, top + unitPx, Math.max(bottom, top + unitPx));
   return { panX: 0, panY: Math.round(originY - baseOriginY), zoom };
 }

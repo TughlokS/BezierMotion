@@ -258,9 +258,10 @@
 
   .window__tab {
     flex-shrink: 0;
-    gap: 8px;
+    gap: 7px;
     width: auto;
     min-height: var(--tap-target);
+    padding: 0 12px;
     font-size: 15px;
     white-space: nowrap;
   }

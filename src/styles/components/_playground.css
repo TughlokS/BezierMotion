@@ -12,20 +12,14 @@
   pointer-events: none;
 }
 
-/* ── Bezier Curve Overlay ── */
-.bezier-curve-overlay {
+/* ── Canvas: the line and its handles ── */
+.easing-canvas {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
   z-index: 1;
-  pointer-events: none; /* individual handles re-enable via inline style */
   overflow: visible;
-}
-
-/* When the overlay is made interactive for panning */
-.bezier-curve-overlay--pannable {
-  pointer-events: all;
   cursor: grab;
   /* All touch gestures (pan, pinch, handle drags) are handled in JS */
   touch-action: none;
@@ -34,93 +28,153 @@
   user-select: none;
 }
 
-.bezier-curve-overlay--pannable:active {
+.easing-canvas:active {
   cursor: grabbing;
 }
 
-.bezier-handle-group {
+.easing-line,
+.easing-guide {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.easing-line {
+  stroke: var(--color-brand-base);
+  stroke-width: 3.5px;
+}
+
+.easing-guide {
+  stroke: var(--color-border-dark);
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 4;
+}
+
+/* The later swings or bounces: round caps make each point a dot */
+.easing-marks {
+  fill: none;
+  stroke: var(--color-brand-base);
+  stroke-width: 9px;
+  stroke-linecap: round;
+  transition: opacity 0.2s ease;
+}
+
+.easing-marks.is-hidden {
+  opacity: 0;
+  transition: none;
+}
+
+.easing-endpoint {
+  fill: var(--fg-endpoint);
+  /* Only moves while panning and zooming */
+  filter: drop-shadow(0px 3px 8px var(--elevation-component));
+}
+
+/* ── Handles ── */
+.easing-handle {
   cursor: grab;
   outline: none;
 }
 
+.easing-handle,
+.easing-guide {
+  transition: opacity 0.2s ease;
+}
+
+/* The second handle, for types that have one */
+:is(.easing-handle, .easing-guide).is-gone {
+  opacity: 0;
+}
+
+.easing-handle.is-gone * {
+  pointer-events: none;
+}
+
 /* Invisible hit area – a 44 px target for the mouse, larger for fingers */
-.bezier-handle-hit {
+.easing-handle__hit {
+  fill: transparent;
   pointer-events: all;
 }
 
 @media (pointer: coarse) {
-  .bezier-handle-hit {
+  .easing-handle__hit {
     r: 30px;
   }
 }
 
-.bezier-handle {
-  pointer-events: none; /* the hit circle takes the pointer */
+/* The hit circle takes the pointer */
+.easing-handle__ring,
+.easing-handle__center {
+  pointer-events: none;
+}
+
+.easing-handle__ring {
+  fill: transparent;
+  stroke: var(--color-brand-base);
+  stroke-width: 2.5px;
   transition: r 0.1s ease;
 }
 
+.easing-handle__center {
+  fill: var(--color-brand-base);
+}
+
 @media (hover: hover) {
-  .bezier-handle-group:hover .bezier-handle {
+  .easing-handle:hover .easing-handle__ring {
     r: 20px;
   }
 }
 
-.bezier-handle-group.is-active .bezier-handle {
+.easing-handle.is-active .easing-handle__ring {
   r: 16px;
 }
 
 /* Keyboard focus ring around the handle */
-.bezier-handle-group:focus-visible .bezier-handle {
+.easing-handle:focus-visible .easing-handle__ring {
   r: 16px;
   stroke-width: 3.5px;
 }
 
-.bezier-handle-group:focus-visible .bezier-handle-hit {
+.easing-handle:focus-visible .easing-handle__hit {
   fill: rgba(var(--color-brand-base-rgb), 0.14);
 }
 
-.bezier-value-pill {
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-.bezier-value-pill.is-visible {
-  opacity: 1;
-}
-
-/* Endpoints only move while panning / zooming */
-.bezier-endpoint {
-  filter: drop-shadow(0px 3px 8px var(--elevation-component));
-}
-
-/* ── Animation Visualizer Dot ── */
-.bezier-visualizer-dot {
+/* ── The dot that runs along the line ── */
+.easing-dot {
   fill: var(--color-brand-base);
   pointer-events: none;
-  /* Animate position entirely on GPU by translating the group container */
   transform: translate(
-    calc(var(--origin-x, 0px) + var(--anim-progress-x, 0) * var(--unit-px, 0px)),
-    calc(var(--origin-y, 0px) - var(--anim-progress-y, 0) * var(--unit-px, 0px))
+    calc(var(--anim-progress-x, 0) * var(--unit-px, 0px)),
+    calc(var(--anim-progress-y, 0) * var(--unit-px, 0px) * -1)
   );
   will-change: transform;
 }
 
 /* Cheap stand-in for a drop-shadow: a filter on an element that moves every
    frame would be re-rasterised every frame on low-end GPUs. */
-.bezier-visualizer-dot__shadow {
+.easing-dot__shadow {
   fill: var(--elevation-component);
 }
 
-.bezier-value-pill__bg {
+/* ── The values next to a dragged handle ── */
+.easing-pill {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.easing-pill.is-visible {
+  opacity: 1;
+}
+
+.easing-pill__bg {
   fill: var(--color-bg-base);
   stroke: var(--color-border-main);
   stroke-width: 1px;
-  rx: 13px;
   filter: drop-shadow(0 2px 4px var(--elevation-component));
 }
 
-.bezier-value-pill__text {
+.easing-pill text {
   fill: var(--color-text-input);
   font-size: 11px;
   font-weight: 600;
@@ -129,10 +183,20 @@
   dominant-baseline: middle;
 }
 
-.bezier-value-pill__separator {
+.easing-pill__separator {
   stroke: var(--color-border-dark);
   stroke-width: 2px;
   stroke-linecap: round;
+}
+
+.easing-axis {
+  fill: var(--color-text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  font-family: var(--font-sans);
+  letter-spacing: 0.14em;
+  text-anchor: middle;
+  pointer-events: none;
 }
 
 body.is-dragging-handle,
@@ -163,14 +227,14 @@ body.is-dragging-handle * {
 /* ═══════════════════════════════════════════════════════════════
    Wide layout – laptops, desktops, large tablets in landscape
 
-     brand          curve title          app
-   ┌─────────┐                       ┌─────────┐
+     brand     curve · spring · bounce   app
+   ┌─────────┐          title        ┌─────────┐
    │ presets │        canvas         │ motion  │
    └─────────┘                       └─────────┘
              view tools · values · copy
 
    Both panels are equally wide, so the curve sits on the window's centre
-   line, under its title and above the bar that edits it.
+   line, under its name and above the bar that edits it.
    ═══════════════════════════════════════════════════════════════ */
 .playground--wide {
   --edge: 16px;
@@ -181,7 +245,7 @@ body.is-dragging-handle * {
 /* The curve is fitted inside this box (measured by StageFrame) */
 .wide-stage {
   position: fixed;
-  top: 72px;
+  top: 112px;
   bottom: 84px;
   left: calc(var(--edge) * 2 + var(--panel-w));
   right: calc(var(--edge) * 2 + var(--panel-w));
@@ -254,15 +318,27 @@ body.is-dragging-handle * {
   color: var(--color-brand-base);
 }
 
-.wide-title {
+/* What you're editing: the type of motion, and the preset's name under it */
+.wide-head {
   position: fixed;
   z-index: 10;
   top: calc(var(--edge) + 4px); /* centred on the app toolbar beside it */
   left: 50%;
   transform: translateX(-50%);
   display: flex;
+  flex-direction: column;
   align-items: center;
-  min-height: 44px;
+  gap: 8px;
+}
+
+.wide-head .type-switch {
+  width: 268px;
+}
+
+.wide-title {
+  display: flex;
+  align-items: center;
+  height: 40px;
   max-width: 340px;
   padding: 0 18px;
   border-radius: 100px;
@@ -270,7 +346,27 @@ body.is-dragging-handle * {
 }
 
 .wide-title:has(.is-unsaved) {
-  padding-right: 6px;
+  padding-right: 4px;
+}
+
+/* Short windows: side by side, so the canvas keeps its height */
+@media (max-height: 679px) {
+  .wide-head {
+    flex-direction: row;
+  }
+
+  .wide-title {
+    height: 44px;
+    max-width: 230px;
+  }
+
+  .wide-title:has(.is-unsaved) {
+    padding-right: 6px;
+  }
+
+  .wide-stage {
+    top: 72px;
+  }
 }
 
 /* ── Values in the bottom bar ── */
@@ -280,8 +376,15 @@ body.is-dragging-handle * {
   gap: 4px;
 }
 
+/* As wide for two named values as for a curve's four numbers */
+.values-bar__fields {
+  display: flex;
+  gap: 4px;
+  width: 310px;
+}
+
 .values-bar .value-field {
-  width: 72px;
+  flex: 1 1 0;
 }
 
 /* One gap separates the two handles' values */
@@ -299,8 +402,10 @@ body.is-dragging-handle * {
   transition: opacity 0.2s ease, translate 0.2s var(--ease-out), visibility 0.2s;
 }
 
-.side-panel--left  { left: var(--edge); }
-.side-panel--right { right: var(--edge); }
+/* Hangs from the top: it is shorter for types with fewer presets, and what is
+   in it must not move when the type changes */
+.side-panel--left  { left: var(--edge); top: var(--band); }
+.side-panel--right { right: var(--edge); top: 50%; }
 
 /* `translate` is separate from the transform the drag code writes */
 .side-panel.is-hidden {
@@ -332,12 +437,41 @@ body.is-dragging-handle * {
 }
 
 .presets-panel {
-  padding-bottom: 0;
+  padding-bottom: 8px;
+}
+
+.presets-panel__all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  height: 40px;
+  margin: 0 -6px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-main);
+  transition: background-color 0.15s ease, transform 0.16s var(--ease-out);
+}
+
+.presets-panel__all svg {
+  color: var(--color-text-muted);
+}
+
+.presets-panel__all:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .presets-panel__all:hover {
+    background: var(--bg-overlay-subtle);
+  }
 }
 
 .presets-panel__list {
   /* Shrinks on short windows so at least six rows show at once */
-  --tile-h: clamp(42px, calc((100dvh - 2 * var(--band) - 278px) / 6), 60px);
+  --tile-h: clamp(42px, calc((100dvh - 2 * var(--band) - 320px) / 6), 60px);
   position: relative; /* tiles' offsets are measured against the list */
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

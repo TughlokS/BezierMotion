@@ -21,13 +21,11 @@ export function useFocusTrap(isOpen: boolean): RefObject<HTMLDivElement | null> 
     const container = containerRef.current;
     if (!container) return;
 
-    // Set focus to the first focusable child or the container itself immediately
-    const focusableElements = container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTORS);
-    if (focusableElements.length > 0) {
-      focusableElements[0].focus();
-    } else {
-      container.focus();
-    }
+    // Start at the selected tab, else at the first control, else at the container itself
+    const start = container.querySelector<HTMLElement>('[aria-current]')
+      ?? container.querySelector<HTMLElement>(FOCUSABLE_SELECTORS)
+      ?? container;
+    start.focus();
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Tab') return;

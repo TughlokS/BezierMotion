@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useCurve, usePlayground } from '../context/PlaygroundContext';
-import { formatBezier } from '../utils/formatBezier';
+import { useEasing, usePlayground } from '../context/PlaygroundContext';
+import { exportEasing } from '../easing/export';
 import { haptic } from '../utils/haptics';
 
 /** Copy text, falling back to a hidden textarea where the async Clipboard API isn't allowed (http, old iOS). */
@@ -37,21 +37,21 @@ async function copyText(text: string): Promise<boolean> {
   return ok;
 }
 
-/** Copies the current curve in the user's chosen format; `copied` is true for 2 s after. */
-export function useCopyCurve(): { copied: boolean; copy: () => Promise<void> } {
-  const { curveValues } = useCurve();
-  const { copyFormat, noSpaces, customFields, precision } = usePlayground();
+/** Copies what is on the canvas in the user's chosen format; `copied` is true for 2 s after. */
+export function useCopyEasing(): { copied: boolean; copy: () => Promise<void> } {
+  const { easing, values } = useEasing();
+  const { duration, copyFormats, templates, noSpaces, precision } = usePlayground();
   const [copied, setCopied] = useState(false);
   const timer = useRef(0);
 
   const copy = useCallback(async () => {
-    const ok = await copyText(formatBezier(curveValues, copyFormat, noSpaces, customFields, precision));
+    const ok = await copyText(exportEasing(easing.type, values, duration, { copyFormats, templates, noSpaces, precision }));
     if (!ok) return;
     haptic(10);
     setCopied(true);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setCopied(false), 2000);
-  }, [curveValues, copyFormat, noSpaces, customFields, precision]);
+  }, [easing, values, duration, copyFormats, templates, noSpaces, precision]);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 

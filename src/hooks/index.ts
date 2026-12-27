@@ -1,29 +1,22 @@
-import { useState, useEffect, useCallback, useMemo, useSyncExternalStore } from 'react';
+import { useState, useCallback, useMemo, useSyncExternalStore } from 'react';
 import { storage } from '../utils/storage';
 
 // ─────────────────────────────────────────────
-//  useLocalStorage  – persist state in localStorage
-//
-//  The setter is stable and accepts a value or an updater function.
-//  Persistence happens in an effect so a failed write (private mode,
-//  quota) can never interrupt a state update.
+//  useSetting – one setting, kept in localStorage as text. `parse` turns what
+//  is stored (or null) into a valid value; it and `serialize` must be stable.
 // ─────────────────────────────────────────────
 
-export function useLocalStorage<T>(
+export function useSetting<T>(
   key: string,
-  initialValue: T
-): [T, (value: T | ((prev: T) => T)) => void] {
-  const [storedValue, setStoredValue] = useState<T>(() => storage.getJSON<T>(key, initialValue));
-
-  useEffect(() => {
-    storage.setJSON(key, storedValue);
-  }, [key, storedValue]);
-
-  const setValue = useCallback((value: T | ((prev: T) => T)) => {
-    setStoredValue(value);
-  }, []);
-
-  return [storedValue, setValue];
+  parse: (stored: string | null) => T,
+  serialize: (value: T) => string = String,
+): [T, (value: T) => void] {
+  const [value, setValue] = useState<T>(() => parse(storage.get(key)));
+  const save = useCallback((next: T) => {
+    setValue(next);
+    storage.set(key, serialize(next));
+  }, [key, serialize]);
+  return [value, save];
 }
 
 // ─────────────────────────────────────────────

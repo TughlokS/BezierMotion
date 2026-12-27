@@ -40,16 +40,16 @@ const SETTINGS_TABS: WindowTab<SettingsTabId>[] = [
 
 /** Settings. Opens at the tab it was closed on. */
 const SettingsModal: React.FC = () => {
-  const { isSettingsModalOpen, setSettingsModalOpen } = usePlayground();
+  const { openWindow, setOpenWindow } = usePlayground();
   const [lastTab, setLastTab] = useState<SettingsTabId>('general');
-  if (!isSettingsModalOpen) return null;
+  if (openWindow !== 'settings') return null;
   return (
     <TabbedWindow
       title="Settings"
       tabs={SETTINGS_TABS}
       initialTab={lastTab}
       onTabChange={setLastTab}
-      onClose={() => setSettingsModalOpen(false)}
+      onClose={() => setOpenWindow(null)}
     />
   );
 };

@@ -26,7 +26,7 @@ interface Props {
   /** Extra class name(s) forwarded to the wrapper div */
   className?: string;
   /** When true, adds translateY(-50%) so the panel is vertically centered
-   *  at its CSS top value (used for the presets panel). */
+   *  at its CSS top value (used for the motion panel). */
   centerY?: boolean;
 }
 

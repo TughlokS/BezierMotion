@@ -37,13 +37,13 @@
   width: 260px;
 }
 
-/* Swatch Component Styling Rules */
-.color-picker-grid {
+.settings-stack {
   display: flex;
-  gap: 8px;
-  align-items: center;
+  flex-direction: column;
+  gap: 10px;
 }
 
+/* Swatch Component Styling Rules */
 .color-swatch {
   width: 20px;
   height: 20px;
@@ -274,6 +274,7 @@
   }
 
   /* Controls span the row (inline widths are desktop sizes) */
+  .settings-row__control .settings-stack,
   .settings-row__control .segmented,
   .settings-row__control .copy-format-dropdown,
   .settings-row__control .copy-format-dropdown__popover,
@@ -309,29 +310,6 @@
     padding: 14px 8px;
   }
 
-  /* Five fields and four numbers don't fit in one line on a phone */
-  .segmented-input-strip {
-    flex-wrap: wrap;
-  }
-
-  .strip-input {
-    min-height: 40px;
-  }
-
-  .strip-input.delimiter {
-    flex: 0 0 44px;
-  }
-
-  .strip-input.prefix,
-  .strip-input.suffix {
-    flex: 1 1 100%;
-    text-align: left;
-  }
-
-  .custom-done-btn {
-    min-height: 40px;
-    margin: 0 0 0 auto;
-  }
 }
 
 /* Fingers: text fields at ≥ 16 px so iOS never zooms the page on focus */
@@ -347,7 +325,7 @@
    ══════════════════════════════════════════ */
 .copy-format-dropdown {
   position: relative;
-  width: 220px;
+  width: 260px;
   height: 44px;
   background-color: var(--color-border-light);
   border: 1px solid var(--color-border-main);
@@ -392,7 +370,7 @@
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
-  width: 220px;
+  width: 260px;
   box-sizing: border-box;
   background-color: var(--color-bg-base);
   border: 1px solid var(--color-border-main);
@@ -493,185 +471,114 @@
 
 /* Locked & Grayed Out Mode Rules */
 .theme-checkbox-container.is-disabled {
-  opacity: 0.35;
+  opacity: 0.45;
   cursor: not-allowed;
-}
-
-.theme-checkbox-container.is-disabled .theme-checkbox-box {
-  background-color: var(--color-bg-subtle);
-  border-color: var(--color-border-light);
 }
 
 .theme-checkbox-container.is-disabled * {
   pointer-events: none;
 }
 
-/* Custom Option Modifiers in Popover */
-.copy-format-dropdown__separator {
+/* The last option, below a separating line */
+.copy-format-dropdown__option--custom {
+  position: relative;
+  margin-top: 9px;
+}
+
+.copy-format-dropdown__option--custom::before {
+  content: '';
+  position: absolute;
+  inset: -7px 0 auto;
   height: 1px;
   background-color: var(--color-border-light);
-  margin: 4px 0;
 }
 
-.copy-format-dropdown__option--custom {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 500;
-}
-
-.pencil-icon {
-  width: 14px;
-  height: 14px;
-  color: var(--color-text-muted);
-}
-
-.copy-format-dropdown__option--custom:hover .pencil-icon,
-.copy-format-dropdown__option--custom.is-selected .pencil-icon {
-  color: inherit;
-}
-
-/* Preview Box Structural Engineering Rules */
-.preview-container-wrapper {
-  margin-top: 24px;
-  width: 100%;
+/* ── Template and preview ── */
+.template,
+.format-preview {
+  margin-top: 20px;
 }
 
 .preview-label {
+  display: block;
+  margin-bottom: 8px;
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: var(--color-text-muted);
-  margin-bottom: 8px;
 }
 
-.custom-preview-box {
-  background-color: var(--color-bg-card-subtle);
+.template__text,
+.format-preview__code {
+  display: block;
+  width: 100%;
+  padding: 14px 18px;
   border: 1px solid var(--color-border-main);
   border-radius: 12px;
-  padding: 16px 20px;
-  min-height: 48px;
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-}
-
-/* Active Highlight Theme Trigger Box */
-.preview-container-wrapper.is-editing .custom-preview-box {
-  border-color: var(--color-brand-base);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand-base) 15%, transparent);
-  background-color: var(--color-bg-base);
-}
-
-/* Horizontal Segmented Layout Input Strip */
-.segmented-input-strip {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-}
-
-.strip-input {
-  border: 1px solid var(--color-border-light);
-  background-color: var(--color-bg-subtle);
-  color: var(--color-text-main);
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  min-width: 32px;
-  flex: 1;
-  text-align: center;
-  outline: none;
-  box-sizing: border-box;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
-}
-
-.strip-input:focus {
-  border-color: var(--color-brand-base);
-  background-color: color-mix(in srgb, var(--color-brand-base) 6%, var(--color-bg-base));
-}
-
-.strip-input.prefix {
-  flex: 2;
-  text-align: right;
-}
-
-.strip-input.suffix {
-  flex: 2;
-  text-align: left;
-}
-
-.coord-token {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--color-brand-base);
-  padding: 0 2px;
-  user-select: none;
-}
-
-/* Confirmation Buttons */
-.custom-done-btn {
-  padding: 6px 12px;
-  background-color: var(--color-brand-solid);
-  color: #ffffff;
-  border: none;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  margin-left: 8px;
-  transition: background-color 0.15s ease, transform 0.1s ease;
-}
-
-.custom-done-btn:hover {
-  background-color: var(--color-brand-hover);
-}
-
-.custom-done-btn:active {
-  transform: scale(0.96);
-}
-
-.static-preview-text {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-}
-
-.export-preview-box__code {
-  margin: 0;
   font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.6;
-  color: var(--color-brand-base);
-  word-break: break-all;
-  white-space: pre-wrap;
 }
 
-.inline-edit-trigger {
-  background: none;
-  border: none;
-  color: var(--color-brand-base);
-  font-family: inherit;
+.template__text {
+  resize: vertical;
+  outline: none;
+  background-color: var(--color-bg-base);
+  color: var(--color-text-main);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.template__text:focus {
+  border-color: var(--color-brand-base);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand-base) 15%, transparent);
+}
+
+.template__tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.template__token {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 9px;
+  background-color: var(--color-brand-wash);
+  font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 600;
-  cursor: pointer;
-  padding: 4px 10px;
-  border-radius: 6px;
-  background-color: var(--color-brand-wash);
-  transition: background-color 0.15s ease, transform 0.1s ease;
+  color: var(--color-brand-ink);
+  transition: background-color 0.15s ease, transform 0.16s var(--ease-out);
 }
 
-.inline-edit-trigger:hover {
-  background-color: color-mix(in srgb, var(--color-brand-base) 15%, transparent);
-}
-
-.inline-edit-trigger:active {
+.template__token:active {
   transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .template__token:hover {
+    background-color: var(--color-brand-wash-hover);
+  }
+}
+
+@media (pointer: coarse) {
+  .template__token {
+    height: 40px;
+    font-size: 14px;
+  }
+}
+
+/* A long linear() scrolls inside the box */
+.format-preview__code {
+  max-height: 138px;
+  margin: 0;
+  overflow-y: auto;
+  background-color: var(--color-bg-card-subtle);
+  color: var(--color-brand-ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 /* Two-step destructive action button (Settings → General → Data).
@@ -688,7 +595,7 @@
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .settings-danger-btn:hover:not(:disabled) {

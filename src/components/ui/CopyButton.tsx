@@ -1,5 +1,5 @@
 import React from 'react';
-import { useCopyCurve } from '../../hooks/useCopyCurve';
+import { useCopyEasing } from '../../hooks/useCopyEasing';
 import { CheckIcon, CopyIcon } from './icons';
 
 // ─────────────────────────────────────────────
@@ -9,15 +9,15 @@ import { CheckIcon, CopyIcon } from './icons';
 // ─────────────────────────────────────────────
 
 const CopyButton: React.FC<{ className?: string }> = ({ className = '' }) => {
-  const { copied, copy } = useCopyCurve();
+  const { copied, copy } = useCopyEasing();
   return (
     <>
       <button
         type="button"
         className={`copy-btn${copied ? ' is-copied' : ''} ${className}`}
         onClick={copy}
-        aria-label={copied ? 'Copied to clipboard' : 'Copy curve to clipboard'}
-        title="Copy the curve in your chosen format"
+        aria-label={copied ? 'Copied to clipboard' : 'Copy to clipboard'}
+        title="Copy in the format chosen in Settings"
       >
         <span className="copy-btn__face copy-btn__face--idle" aria-hidden="true"><CopyIcon size={18} />Copy</span>
         <span className="copy-btn__face copy-btn__face--done" aria-hidden="true"><CheckIcon size={18} />Copied</span>

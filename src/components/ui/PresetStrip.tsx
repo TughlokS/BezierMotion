@@ -1,58 +1,67 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { usePlayground } from '../../context/PlaygroundContext';
+import type { Preset } from '../../easing/presets';
 import { haptic } from '../../utils/haptics';
 import PresetTile from './PresetTile';
+import { LibraryIcon } from './icons';
 
 // ─────────────────────────────────────────────
-//  PresetStrip – presets in the compact dock: one row that scrolls sideways
-//  under the thumb, or a scrolling grid when the dock is a side column.
-//  A custom preset shows its delete button only once it is selected, so
+//  PresetStrip – presets of the current type in the compact dock: one row that
+//  scrolls sideways under the thumb, or a scrolling grid when the dock is a
+//  side column. The first tile opens the library with all of them.
+//  An own preset shows its delete button only once it is selected, so
 //  deleting is never one stray tap away.
 // ─────────────────────────────────────────────
 
 const PresetStrip: React.FC = () => {
-  const { presets, selectedPresetId, selectPreset, deleteCustomPreset } = usePlayground();
+  const { type, presets, activePreset, selectPreset, deletePreset, setOpenWindow } = usePlayground();
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const firstScroll = useRef(true);
+  const scrolledFor = useRef<string | null>(null);
+  const activeId = activePreset?.id;
 
-  const onSelect = useCallback((id: string) => {
-    selectPreset(id);
+  const onSelect = useCallback((preset: Preset) => {
+    selectPreset(preset);
     haptic(6);
   }, [selectPreset]);
 
-  const onDelete = useCallback((id: string) => {
-    deleteCustomPreset(id);
-    haptic([8, 30, 8]);
-  }, [deleteCustomPreset]);
-
-  // Keep the selected tile in view: instantly on first show, smoothly after.
+  // Keep the selected tile in view: smoothly, except when the strip is new.
   // Only the strip scrolls (scrollIntoView could also nudge the page on iOS).
   useEffect(() => {
     const el = scrollerRef.current;
-    if (!el || !selectedPresetId) return;
-    const tile = el.querySelector<HTMLElement>(`[data-preset-id="${CSS.escape(selectedPresetId)}"]`);
-    if (!tile) return;
+    const tile = activeId && el?.querySelector<HTMLElement>(`[data-preset-id="${CSS.escape(activeId)}"]`);
+    const isNew = scrolledFor.current !== type;
+    scrolledFor.current = type;
+    if (!el || !tile) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const behavior: ScrollBehavior = firstScroll.current || reduce ? 'auto' : 'smooth';
-    firstScroll.current = false;
 
     const { offsetLeft: x, offsetTop: y, offsetWidth: w, offsetHeight: h } = tile;
     const visible =
       x >= el.scrollLeft && x + w <= el.scrollLeft + el.clientWidth &&
       y >= el.scrollTop && y + h <= el.scrollTop + el.clientHeight;
     // Already visible? Leave the strip where the user put it.
-    if (!visible) el.scrollTo({ left: x - (el.clientWidth - w) / 2, top: y - (el.clientHeight - h) / 2, behavior });
-  }, [selectedPresetId, presets]);
+    if (visible) return;
+    el.scrollTo({
+      left: x - (el.clientWidth - w) / 2,
+      top: y - (el.clientHeight - h) / 2,
+      behavior: isNew || reduce ? 'auto' : 'smooth',
+    });
+  }, [activeId, type]);
 
   return (
-    <div className="preset-strip" ref={scrollerRef} role="list" aria-label="Presets">
-      {presets.map((preset) => (
+    <div className="preset-strip" key={type} ref={scrollerRef} role="list" aria-label="Presets">
+      <div className="preset-tile" role="listitem">
+        <button type="button" className="preset-tile__main preset-tile__main--all" onClick={() => setOpenWindow('library')}>
+          <span className="preset-tile__canvas"><LibraryIcon size={24} /></span>
+          <span className="preset-tile__name">All presets</span>
+        </button>
+      </div>
+      {presets.filter((p) => p.type === type).map((preset) => (
         <PresetTile
           key={preset.id}
           preset={preset}
-          active={preset.id === selectedPresetId}
+          active={preset === activePreset}
           onSelect={onSelect}
-          onDelete={onDelete}
+          onDelete={deletePreset}
         />
       ))}
     </div>

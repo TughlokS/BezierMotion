@@ -93,6 +93,35 @@ export const PresetsIcon: React.FC<IconProps> = (p) => (
   </Icon>
 );
 
+/** Library: every preset. */
+export const LibraryIcon: React.FC<IconProps> = (p) => (
+  <Icon {...p}>
+    <rect x="3" y="3" width="7.5" height="7.5" rx="2" />
+    <rect x="13.5" y="3" width="7.5" height="7.5" rx="2" />
+    <rect x="3" y="13.5" width="7.5" height="7.5" rx="2" />
+    <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" />
+  </Icon>
+);
+
+export const CurveIcon: React.FC<IconProps> = (p) => (
+  <Icon {...p}><path d="M3 20c10 0 8-16 18-16" /></Icon>
+);
+
+export const SpringIcon: React.FC<IconProps> = (p) => (
+  <Icon {...p}><path d="M3 21C5 21 5 3 8 3s3 12 6 12 2-5 4-5 1.5 2 3 2" /></Icon>
+);
+
+export const BounceIcon: React.FC<IconProps> = (p) => (
+  <Icon {...p}><path d="M3 3c4 0 6 8 7 17 1-9 6-9 7 0 .6-5 3-5 4 0" /></Icon>
+);
+
+export const UserIcon: React.FC<IconProps> = (p) => (
+  <Icon {...p}>
+    <circle cx="12" cy="8" r="4.5" />
+    <path d="M4 21c0-4 3.5-6 8-6s8 2 8 6" />
+  </Icon>
+);
+
 /** Dock: Motion – an object with speed lines. */
 export const MotionIcon: React.FC<IconProps> = (p) => (
   <Icon {...p}>

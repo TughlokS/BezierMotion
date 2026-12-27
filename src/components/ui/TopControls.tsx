@@ -1,5 +1,6 @@
 import React from 'react';
 import { usePlayground, useView } from '../../context/PlaygroundContext';
+import { EASINGS } from '../../easing';
 import { HelpIcon, MagnetIcon, RecenterIcon, SlidersIcon } from './icons';
 
 // ─────────────────────────────────────────────
@@ -41,37 +42,38 @@ export const ResetViewChip: React.FC = () => {
   );
 };
 
-/** Snap to grid – toggle. `labelled` adds the word where there's no tooltip to explain the icon. */
-export const SnapButton: React.FC<{ labelled?: boolean }> = ({ labelled = false }) => {
-  const { snapToGrid, setSnapToGrid, snapStep } = usePlayground();
+/** Snap to grid – toggle. Off for types whose handle doesn't sit on the grid. */
+export const SnapButton: React.FC = () => {
+  const { type, snapToGrid, setSnapToGrid, snapStep } = usePlayground();
+  const { snaps, label } = EASINGS[type];
   return (
     <button
       type="button"
-      className={`icon-btn${labelled ? ' icon-btn--labelled' : ''}${snapToGrid ? ' is-on' : ''}`}
+      className={`icon-btn${snapToGrid && snaps ? ' is-on' : ''}`}
       aria-label="Snap to grid"
-      aria-pressed={snapToGrid}
-      title={`Snap to grid (${snapStep} units)`}
+      aria-pressed={snapToGrid && snaps}
+      disabled={!snaps}
+      title={snaps ? `Snap to grid (${snapStep} units)` : `Snap to grid (not for ${label})`}
       onClick={() => setSnapToGrid(!snapToGrid)}
     >
       <MagnetIcon />
-      {labelled && <span className="icon-btn__text">Snap</span>}
     </button>
   );
 };
 
 export const InfoButton: React.FC = () => {
-  const { setInfoModalOpen } = usePlayground();
+  const { setOpenWindow } = usePlayground();
   return (
-    <button type="button" className="icon-btn" aria-label="How it works" title="How it works" onClick={() => setInfoModalOpen(true)}>
+    <button type="button" className="icon-btn" aria-label="How it works" title="How it works" onClick={() => setOpenWindow('info')}>
       <HelpIcon />
     </button>
   );
 };
 
 export const SettingsButton: React.FC = () => {
-  const { setSettingsModalOpen } = usePlayground();
+  const { setOpenWindow } = usePlayground();
   return (
-    <button type="button" className="icon-btn" aria-label="Settings" title="Settings" onClick={() => setSettingsModalOpen(true)}>
+    <button type="button" className="icon-btn" aria-label="Settings" title="Settings" onClick={() => setOpenWindow('settings')}>
       <SlidersIcon />
     </button>
   );

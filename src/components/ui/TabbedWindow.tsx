@@ -20,6 +20,8 @@ interface Props<Id extends string> {
   title: string;
   tabs: readonly WindowTab<Id>[];
   initialTab?: Id;
+  /** For adjustments to a single window */
+  className?: string;
   /** Told which tab is selected, e.g. to open there next time */
   onTabChange?: (id: Id) => void;
   onClose: () => void;
@@ -38,7 +40,7 @@ const Pages = React.memo(function Pages({ tabs }: { tabs: readonly WindowTab[] }
 interface Pill { x: number; y: number; w: number; h: number }
 
 /** Mount it to open it, unmount it to close it. */
-function TabbedWindow<Id extends string>({ title, tabs, initialTab, onTabChange, onClose }: Props<Id>) {
+function TabbedWindow<Id extends string>({ title, tabs, initialTab, className = '', onTabChange, onClose }: Props<Id>) {
   const headingId = useId();
   const [activeTab, setActiveTab] = useState<Id>(initialTab ?? tabs[0].id);
   const [pill, setPill] = useState<Pill | null>(null);
@@ -84,7 +86,7 @@ function TabbedWindow<Id extends string>({ title, tabs, initialTab, onTabChange,
       onPointerDown={(e) => { pressStartedOnBackdrop.current = e.target === e.currentTarget; }}
       onClick={(e) => { if (e.target === e.currentTarget && pressStartedOnBackdrop.current) onClose(); }}
     >
-      <div className="window" ref={windowRef} role="dialog" aria-modal="true" aria-labelledby={headingId} tabIndex={-1}>
+      <div className={`window ${className}`} ref={windowRef} role="dialog" aria-modal="true" aria-labelledby={headingId} tabIndex={-1}>
         <aside className="window__sidebar">
           <h2 className="window__heading" id={headingId}>{title}</h2>
           <nav className="window__nav" ref={navRef} aria-label={title}>

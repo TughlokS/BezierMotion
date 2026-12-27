@@ -3,7 +3,8 @@ import { flushSync } from 'react-dom';
 import StageFrame from './StageFrame';
 import AppMenu from '../ui/AppMenu';
 import { ResetViewChip, SnapButton } from '../ui/TopControls';
-import CurveTitle from '../ui/CurveTitle';
+import EasingTitle from '../ui/EasingTitle';
+import TypeSwitch from '../ui/TypeSwitch';
 import CopyButton from '../ui/CopyButton';
 import MotionTrack from '../ui/MotionTrack';
 import PresetStrip from '../ui/PresetStrip';
@@ -21,11 +22,11 @@ import { haptic } from '../../utils/haptics';
 //  CompactLayout – phones, small tablets and short windows.
 //
 //  The canvas gets every pixel the controls don't need. What you always want
-//  while editing (which curve, how it moves, copy) never hides; the rest is
+//  while editing (what it is, how it moves, copy) never hides; the rest is
 //  one tab away, in the thumb zone:
 //
 //    ┌──────────────────────────┐
-//    │ ◠⌄                  snap │  app menu · snap toggle
+//    │ ◠⌄ Curve Spring Bounce ⊞ │  app menu · type · snap to grid
 //    │                          │
 //    │          canvas          │  stage (the curve is fitted here)
 //    │                          │
@@ -162,10 +163,9 @@ const CompactLayout: React.FC = () => {
     <div className="compact">
       <header className="compact-topbar">
         <AppMenu />
-        <div className="compact-topbar__view">
-          <ResetViewChip />
-          <SnapButton labelled />
-        </div>
+        {!sideDock && <TypeSwitch />}
+        <SnapButton />
+        <ResetViewChip />
       </header>
 
       {/* The curve is fitted inside this box */}
@@ -189,8 +189,9 @@ const CompactLayout: React.FC = () => {
               aria-label={isCollapsed ? 'Show editor panel' : 'Hide editor panel'}
             />
           )}
+          {sideDock && <TypeSwitch />}
           <div className="dock__current">
-            <CurveTitle showValues onOpen={() => openTab('values')} />
+            <EasingTitle showValues onOpen={() => openTab('values')} />
             <CopyButton />
           </div>
           <MotionTrack />

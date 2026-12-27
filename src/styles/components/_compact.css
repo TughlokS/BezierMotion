@@ -43,15 +43,27 @@
 .compact-topbar {
   position: relative;
   z-index: 2; /* the menu opens over the dock on short screens */
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  /* Equal sides, so the switch sits in the middle whatever is beside it */
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 280px) minmax(max-content, 1fr);
+  gap: 8px;
   padding: calc(var(--safe-top) + 8px) 12px 0;
+  pointer-events: none;
 }
 
-.compact-topbar__view {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.compact-topbar .type-switch {
+  grid-column: 2;
+  pointer-events: auto;
+}
+
+.compact-topbar .icon-btn {
+  grid-column: 3;
+  justify-self: end;
+}
+
+/* Only curves have a grid to snap to */
+.compact-topbar .icon-btn:disabled {
+  visibility: hidden;
 }
 
 .compact-topbar .icon-btn,
@@ -64,11 +76,6 @@
   pointer-events: auto;
 }
 
-.compact-topbar .icon-btn--labelled {
-  width: auto;
-  padding: 0 15px 0 12px;
-}
-
 /* Snap on: tinted, but still opaque over the grid */
 .compact-topbar .icon-btn.is-on {
   border-color: transparent;
@@ -76,6 +83,9 @@
 }
 
 .reset-chip {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 12px;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -105,6 +115,7 @@
 /* ── App menu ─────────────────────────────────────────────────── */
 .app-menu {
   position: relative;
+  justify-self: start;
 }
 
 .app-menu__trigger {
@@ -393,6 +404,33 @@
   border-radius: 9px;
 }
 
+/* Under the name: just the numbers where "Bounciness 70%, speed 100%" can't fit */
+.dock .easing-title,
+.dock .easing-title__text {
+  flex: 1;
+}
+
+.dock .easing-title__text {
+  container-type: inline-size;
+}
+
+@container (max-width: 184px) {
+  .easing-title__label {
+    display: none;
+  }
+}
+
+/* "Custom" is enough: the switch right above says what it is */
+@container (max-width: 108px) {
+  .easing-title__type {
+    display: none;
+  }
+
+  .easing-title__values {
+    font-size: 12px;
+  }
+}
+
 /* ── Values pane ── */
 .values-pane {
   display: grid;
@@ -405,7 +443,8 @@
 
 .values-pane__group {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 6px;
   min-width: 0;
   border: none;
@@ -424,10 +463,28 @@
   font-size: 16px;
 }
 
+.values-pane .value-field__step {
+  width: 44px;
+  height: 44px;
+  margin: 0 2px;
+  font-size: 22px;
+}
+
 /* ── Small phones ─────────────────────────────────────────────── */
 @media (max-width: 359px) {
   .compact {
     --gutter: 12px;
+  }
+
+  /* Just the logo, which leaves the switch enough room */
+  .app-menu__logo + svg {
+    display: none;
+  }
+
+  .app-menu__trigger {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
   }
 
   .copy-btn__face svg {
@@ -465,10 +522,10 @@
    (keep in sync with COMPACT_SIDE_DOCK_QUERY)
 
    ┌──────────────────────┬──────────────┐
-   │ ◠⌄                ⊂⊃ │ title  [Copy]│
-   │                      │ ──●───────── │
-   │        canvas        │ pane         │
-   │                      │  (scrolls)   │
+   │ ◠                 ⊂⊃ │ type         │
+   │                      │ title  [Copy]│
+   │        canvas        │ ──●───────── │
+   │                      │ pane, scrolls│
    │                      │ tabs         │
    └──────────────────────┴──────────────┘
    ═══════════════════════════════════════════════════════════════ */
@@ -491,12 +548,10 @@
   }
 
   /* Icons only, so the corner buttons clear the ends of the curve */
-  .compact-topbar .icon-btn__text,
   .app-menu__logo + svg {
     display: none;
   }
 
-  .compact-topbar .icon-btn--labelled,
   .app-menu__trigger {
     width: 44px;
     padding: 0;
@@ -524,6 +579,24 @@
 
   .dock__header {
     touch-action: auto;
+  }
+
+  /* Narrow docks: make room for the name */
+  @media (max-width: 839px) {
+    .copy-btn__face svg {
+      display: none;
+    }
+
+    .dock .copy-btn {
+      padding: 0 16px;
+    }
+  }
+
+  .dock .type-switch {
+    --pad: 3px;
+    height: 40px;
+    margin: 0 var(--gutter) 8px;
+    box-shadow: inset 0 0 0 1px var(--color-border-main);
   }
 
   .dock__body,

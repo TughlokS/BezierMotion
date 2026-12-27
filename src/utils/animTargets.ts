@@ -34,7 +34,8 @@ function apply(kind: AnimTargetKind, el: Target): void {
       style.transform = `translate3d(${current.main * 100}%, 0, 0)`;
       break;
     case 'scale':
-      style.transform = `scale(${1 - current.main * 0.8})`;
+      // Far overshoot would turn it inside out
+      style.transform = `scale(${Math.max(0, 1 - current.main * 0.8)})`;
       break;
     case 'opacity':
       style.opacity = String(Math.min(1, Math.max(0, 1 - current.main)));

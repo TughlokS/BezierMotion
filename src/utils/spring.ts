@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────────
 //  spring – dependency-free spring physics.
 //
-//  stepSpring() advances a damped harmonic oscillator by `dt` seconds
+//  springStep() describes how a damped spring moves in `dt` seconds,
 //  using the exact analytic solution, so it is stable for any frame
 //  time (a dropped frame on a slow phone can't make it explode, unlike
 //  Euler integration with a stiff spring).
@@ -22,56 +22,35 @@ export const SOFT_SPRING: SpringConfig = { stiffness: 144, damping: 24, mass: 1 
 /** Very fast, slightly over-damped "click" – used while snapping to the grid. */
 export const SNAP_SPRING: SpringConfig = { stiffness: 1200, damping: 40, mass: 0.3 };
 
+export interface SpringStep {
+  xx: number;
+  xv: number;
+  vx: number;
+  vv: number;
+}
+
 /**
- * Advance one spring by `dt` seconds toward `target`.
- * Writes the new position/velocity into `out` ([x, v]) to avoid allocation.
+ * What `dt` seconds do to a spring. With x as the distance to the target:
+ *   next x = xx · x + xv · v
+ *   next v = vx · x + vv · v
+ * The step doesn't depend on x or v, so one result moves any number of values.
  */
-export function stepSpring(
-  x: number,
-  v: number,
-  target: number,
-  cfg: SpringConfig,
-  dt: number,
-  out: Float64Array,
-): void {
-  const { stiffness: k, damping: c, mass: m } = cfg;
-  const w0 = Math.sqrt(k / m);
-  const zeta = c / (2 * Math.sqrt(k * m));
-  const x0 = x - target;
-
-  let xt: number;
-  let vt: number;
-
-  if (Math.abs(zeta - 1) < 1e-4) {
-    // Critically damped
-    const e = Math.exp(-w0 * dt);
-    const b = v + w0 * x0;
-    xt = e * (x0 + b * dt);
-    vt = e * (v - w0 * b * dt);
-  } else if (zeta < 1) {
-    // Under-damped
-    const wd = w0 * Math.sqrt(1 - zeta * zeta);
-    const e = Math.exp(-zeta * w0 * dt);
-    const cos = Math.cos(wd * dt);
-    const sin = Math.sin(wd * dt);
-    const b = (v + zeta * w0 * x0) / wd;
-    xt = e * (x0 * cos + b * sin);
-    vt = e * ((b * wd - zeta * w0 * x0) * cos - (x0 * wd + zeta * w0 * b) * sin);
-  } else {
-    // Over-damped
-    const s = Math.sqrt(zeta * zeta - 1);
-    const r1 = -w0 * (zeta - s);
-    const r2 = -w0 * (zeta + s);
-    const c2 = (v - r1 * x0) / (r2 - r1);
-    const c1 = x0 - c2;
-    const e1 = Math.exp(r1 * dt);
-    const e2 = Math.exp(r2 * dt);
-    xt = c1 * e1 + c2 * e2;
-    vt = c1 * r1 * e1 + c2 * r2 * e2;
+export function springStep({ stiffness, damping, mass }: SpringConfig, dt: number): SpringStep {
+  const decay = damping / (2 * mass);
+  const w2 = stiffness / mass;
+  const d = decay * decay - w2; // < 0 swings, 0 is critical, > 0 creeps
+  const r = Math.sqrt(Math.abs(d));
+  let c = 1;
+  let s = dt;
+  if (d < -1e-6 * w2) {
+    c = Math.cos(r * dt);
+    s = Math.sin(r * dt) / r;
+  } else if (d > 1e-6 * w2) {
+    c = Math.cosh(r * dt);
+    s = Math.sinh(r * dt) / r;
   }
-
-  out[0] = target + xt;
-  out[1] = vt;
+  const e = Math.exp(-decay * dt);
+  return { xx: e * (c + decay * s), xv: e * s, vx: -e * w2 * s, vv: e * (c - decay * s) };
 }
 
 export interface TweenHandle {

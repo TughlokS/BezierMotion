@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { usePlayground } from '../../context/PlaygroundContext';
 import { THEME_PALETTES } from '../../hooks/useThemeColor';
-import type { ThemeMode } from '../../context/PlaygroundContext';
+import type { ThemeMode } from '../../hooks/useThemeMode';
 import SegmentedControl from './SegmentedControl';
 import { SettingsRow } from './SettingsRow';
 

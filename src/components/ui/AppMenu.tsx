@@ -10,7 +10,7 @@ import { ChevronDownIcon, CurveLogoIcon, HelpIcon, MoonIcon, SlidersIcon, SunIco
 // ─────────────────────────────────────────────
 
 const AppMenu: React.FC = () => {
-  const { isDarkResolved, setThemeMode, setInfoModalOpen, setSettingsModalOpen } = usePlayground();
+  const { isDarkResolved, setThemeMode, setOpenWindow } = usePlayground();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -73,11 +73,11 @@ const AppMenu: React.FC = () => {
           {isDarkResolved ? <SunIcon /> : <MoonIcon />}
           {isDarkResolved ? 'Light mode' : 'Dark mode'}
         </button>
-        <button type="button" role="menuitem" className="app-menu__item" onClick={() => run(() => setInfoModalOpen(true))}>
+        <button type="button" role="menuitem" className="app-menu__item" onClick={() => run(() => setOpenWindow('info'))}>
           <HelpIcon />
           How it works
         </button>
-        <button type="button" role="menuitem" className="app-menu__item" onClick={() => run(() => setSettingsModalOpen(true))}>
+        <button type="button" role="menuitem" className="app-menu__item" onClick={() => run(() => setOpenWindow('settings'))}>
           <SlidersIcon />
           Settings
         </button>

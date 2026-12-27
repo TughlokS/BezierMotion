@@ -2,12 +2,10 @@
    DraggablePanel – drag handle, ghost, states
    ═══════════════════════════════════════════ */
 
-/* Fixed to the vertical centre; the side comes from the layout
-   (.side-panel--left / --right in _playground.css) */
+/* The layout says where it sits (.side-panel--left / --right in _playground.css) */
 .draggable-panel {
   position: fixed;
   z-index: 10;
-  top: 50%;
 }
 
 /* ═══════════════════════════════════════════

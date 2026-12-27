@@ -4,8 +4,9 @@ import ThemeToggle from '../ui/ThemeToggle';
 import { InfoButton, ResetViewButton, SettingsButton, SnapButton } from '../ui/TopControls';
 import PresetsPanel from '../ui/PresetsPanel';
 import MotionPanel from '../ui/MotionPanel';
-import CurveTitle from '../ui/CurveTitle';
-import CurveValuesBar from '../ui/CurveValuesBar';
+import EasingTitle from '../ui/EasingTitle';
+import TypeSwitch from '../ui/TypeSwitch';
+import ValuesBar from '../ui/ValuesBar';
 import DraggablePanel from '../ui/DraggablePanel';
 import { CurveLogoIcon, PanelsIcon } from '../ui/icons';
 import { APP_NAME } from '../../constants';
@@ -34,7 +35,10 @@ const WideLayout: React.FC = () => {
         <span>{APP_NAME}</span>
       </div>
 
-      <div className="wide-title"><CurveTitle /></div>
+      <div className="wide-head">
+        <TypeSwitch />
+        <div className="wide-title"><EasingTitle /></div>
+      </div>
 
       <div className="toolbar wide-app" role="toolbar" aria-label="App">
         <InfoButton />
@@ -42,7 +46,7 @@ const WideLayout: React.FC = () => {
         <ThemeToggle />
       </div>
 
-      <DraggablePanel id="presets" className={`side-panel side-panel--left${hidden ? ' is-hidden' : ''}`} centerY>
+      <DraggablePanel id="presets" className={`side-panel side-panel--left${hidden ? ' is-hidden' : ''}`}>
         <PresetsPanel />
       </DraggablePanel>
 
@@ -64,7 +68,7 @@ const WideLayout: React.FC = () => {
         <ResetViewButton />
         <SnapButton />
         <span className="toolbar__divider" aria-hidden="true" />
-        <CurveValuesBar />
+        <ValuesBar />
       </div>
     </>
   );
